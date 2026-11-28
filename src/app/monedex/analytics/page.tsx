@@ -3,7 +3,7 @@ import { AnalyticsDashboard } from '@/components/monedex/analytics/AnalyticsDash
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 
 export default async function AnalyticsPage(): Promise<JSX.Element> {
-  const { ok, months, budgets, message } = await getAnalyticsData()
+  const { ok, months, message } = await getAnalyticsData()
 
   return (
     <section className="space-y-4 w-full min-w-0 overflow-x-hidden">
@@ -21,7 +21,7 @@ export default async function AnalyticsPage(): Promise<JSX.Element> {
           </div>
           )
         : (
-          <AnalyticsDashboard months={months} budgets={budgets} />
+          <AnalyticsDashboard months={months} />
           )}
     </section>
   )

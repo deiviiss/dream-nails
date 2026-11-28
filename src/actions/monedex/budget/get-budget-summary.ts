@@ -70,6 +70,7 @@ export const getBudgetSummary = async ({
           totalBudget: 0,
           totalPaid: 0,
           totalPending: 0,
+          totalExceeded: 0,
           balanceTotal: 0
         }
       }
@@ -172,11 +173,16 @@ export const getBudgetSummary = async ({
       (total, category) => total + Math.max(category.budgetAmount - category.paidAmount, 0),
       0
     )
+    const totalExceeded = budgetCategoriesWithCalculations.reduce(
+      (total, category) => total + Math.max(category.paidAmount - category.budgetAmount, 0),
+      0
+    )
 
     const globalSummary = {
       totalBudget,
       totalPaid,
       totalPending,
+      totalExceeded,
       balanceTotal
     }
 
