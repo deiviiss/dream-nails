@@ -36,7 +36,7 @@ export default function IncomeByCategorySection({ incomeByCategory, totalIncome 
   const totalAmount = selectedCategories.reduce((sum, cat) => sum + cat.total, 0)
 
   return (
-    <div className="space-y-4 relative pb-20">
+    <div className="space-y-4 relative">
       {/* Selection summary */}
       {totalSelected > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-50 mx-4 mb-4 md:mx-auto md:max-w-2xl rounded-md bg-blue-50 p-4 border border-blue-200 shadow-md">

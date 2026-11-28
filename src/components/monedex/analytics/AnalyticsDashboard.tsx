@@ -1,6 +1,6 @@
 'use client'
 
-import { Calendar, Layers, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowUpDown, Calendar, Check, ChevronDown, Layers, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   CartesianGrid,
@@ -12,15 +12,17 @@ import {
   XAxis,
   YAxis
 } from 'recharts'
-import type { BudgetMetaItem, MonthlyAnalyticsItem } from '@/actions/monedex/analytics/get-analytics-data'
+import type { MonthlyAnalyticsItem } from '@/actions/monedex/analytics/get-analytics-data'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 
 interface AnalyticsDashboardProps {
   months: MonthlyAnalyticsItem[]
-  budgets: BudgetMetaItem[]
 }
+
+type ConceptSortKey = 'total-desc' | 'total-asc' | 'count-desc' | 'count-asc' | 'name-asc' | 'name-desc'
 
 function formatMXN(value: number): string {
   const abs = Math.abs(value)
@@ -34,11 +36,12 @@ function formatPct(value: number): string {
   return `${value.toFixed(1).replace('.', ',')}%`
 }
 
-export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps): JSX.Element {
+export function AnalyticsDashboard({ months }: AnalyticsDashboardProps): JSX.Element {
   const defaultMonthKey = months.length > 0 ? months[months.length - 1].key : ''
 
   const [groupMode, setGroupMode] = useState(false)
   const [selectedKeys, setSelectedKeys] = useState<string[]>(defaultMonthKey ? [defaultMonthKey] : [])
+  const [conceptSort, setConceptSort] = useState<ConceptSortKey>('total-desc')
 
   const selectedMonths = useMemo(() => {
     const keySet = new Set(selectedKeys)
@@ -113,16 +116,6 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
       .slice(0, 12)
 
     const monthCount = Math.max(1, selectedMonths.length)
-    const budgetComparison = budgets.map((b) => {
-      const actualTotal = catMap[b.category] ?? 0
-      const avgMonthly = Number((actualTotal / monthCount).toFixed(2))
-      const diff = Number((avgMonthly - b.amount).toFixed(2))
-      return {
-        ...b,
-        avgMonthly,
-        diff
-      }
-    })
 
     return {
       income: Number(income.toFixed(2)),
@@ -134,10 +127,9 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
       bestMonth,
       topCategories,
       topConcepts,
-      budgetComparison,
       monthCount
     }
-  }, [selectedMonths, budgets])
+  }, [selectedMonths])
 
   const chartData = useMemo(() => {
     const recent = months.slice(-12)
@@ -147,6 +139,24 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
       isSelected: selectedSet.has(m.key)
     }))
   }, [months, selectedKeys])
+
+  const sortedConcepts = useMemo(() => {
+    const list = [...summary.topConcepts]
+    switch (conceptSort) {
+      case 'total-asc':
+        return list.sort((a, b) => a.total - b.total)
+      case 'count-desc':
+        return list.sort((a, b) => b.count - a.count || b.total - a.total)
+      case 'count-asc':
+        return list.sort((a, b) => a.count - b.count || a.total - b.total)
+      case 'name-asc':
+        return list.sort((a, b) => a.name.localeCompare(b.name))
+      case 'name-desc':
+        return list.sort((a, b) => b.name.localeCompare(a.name))
+      default:
+        return list.sort((a, b) => b.total - a.total || b.count - a.count)
+    }
+  }, [summary.topConcepts, conceptSort])
 
   if (months.length === 0) {
     return (
@@ -158,6 +168,14 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
     )
   }
 
+  const toggleConceptSort = (col: 'name' | 'count' | 'total'): void => {
+    setConceptSort((prev) => {
+      if (col === 'total') return prev === 'total-desc' ? 'total-asc' : 'total-desc'
+      if (col === 'count') return prev === 'count-desc' ? 'count-asc' : 'count-desc'
+      return prev === 'name-asc' ? 'name-desc' : 'name-asc'
+    })
+  }
+
   const maxCategoryTotal = summary.topCategories[0]?.total ?? 1
   const periodLabel = selectedMonths.length === 1
     ? selectedMonths[0].label
@@ -165,23 +183,38 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
 
   return (
     <div className="space-y-5 w-full min-w-0 pb-20 md:pb-6">
-      {/* Barra de selector mensual y agrupación */}
-      <Card className="min-w-0">
-        <CardContent className="p-4 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-2 min-w-0">
-              <Calendar className="w-5 h-5 shrink-0 text-monedex-tertiary mt-0.5 sm:mt-0" />
-              <div className="min-w-0">
-                <h2 className="text-base font-semibold truncate">Periodo: {periodLabel}</h2>
-                <p className="text-xs text-muted-foreground">
-                  {groupMode
-                    ? 'Toca los meses para sumarlos o quitarlos del grupo'
-                    : 'Elige un mes o activa "Agrupar meses" para combinar varios'}
-                </p>
-              </div>
-            </div>
+      {/* Barra compacta de selector mensual y agrupación */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold truncate">Analítica de Monedex</h1>
+          <p className="text-xs text-muted-foreground">
+            {groupMode
+              ? `Mostrando ${selectedMonths.map((m) => m.label).join(', ')}`
+              : `Vista mensual · ${periodLabel}`}
+          </p>
+        </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs sm:text-sm font-medium shadow-sm hover:bg-muted transition-colors"
+            >
+              <Calendar className="w-4 h-4 text-monedex-tertiary shrink-0" />
+              <span>{periodLabel}</span>
+              {groupMode && (
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                  Agrupado
+                </Badge>
+              )}
+              <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-72 sm:w-80 p-3 space-y-3">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b">
+              <span className="text-xs font-semibold uppercase text-muted-foreground">
+                Selector de meses
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -192,66 +225,75 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
                   }
                 }}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium border transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors',
                   groupMode
                     ? 'bg-monedex-tertiary text-monedex-light border-monedex-tertiary'
                     : 'bg-background text-foreground border-border hover:bg-muted'
                 )}
               >
-                <Layers className="w-4 h-4 shrink-0" />
+                <Layers className="w-3.5 h-3.5" />
                 Agrupar meses
               </button>
+            </div>
 
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => { handleSelectSingleMonth(defaultMonthKey) }}
+                className="rounded-md px-2 py-1 text-xs border border-border hover:bg-muted"
+              >
+                Mes actual
+              </button>
               {months.length >= 3 && (
                 <button
                   type="button"
                   onClick={() => { handleSelectPreset(3) }}
-                  className="rounded-lg px-3 py-2 text-xs font-medium border border-border hover:bg-muted"
+                  className="rounded-md px-2 py-1 text-xs border border-border hover:bg-muted"
                 >
                   Últimos 3 meses
                 </button>
               )}
-
               {months.length >= 6 && (
                 <button
                   type="button"
                   onClick={() => { handleSelectPreset(6) }}
-                  className="rounded-lg px-3 py-2 text-xs font-medium border border-border hover:bg-muted"
+                  className="rounded-md px-2 py-1 text-xs border border-border hover:bg-muted"
                 >
                   Últimos 6 meses
                 </button>
               )}
             </div>
-          </div>
 
-          <div className="flex flex-wrap gap-2">
-            {months.slice(-12).map((m) => {
-              const active = selectedKeys.includes(m.key)
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  onClick={() => {
-                    if (groupMode) {
-                      handleToggleMonthInGroup(m.key)
-                    } else {
-                      handleSelectSingleMonth(m.key)
-                    }
-                  }}
-                  className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
-                    active
-                      ? 'bg-monedex-tertiary text-monedex-light border-monedex-tertiary'
-                      : 'bg-background text-muted-foreground border-border hover:text-foreground'
-                  )}
-                >
-                  {m.label}
-                </button>
-              )
-            })}
-          </div>
-        </CardContent>
-      </Card>
+            <div className="max-h-56 overflow-y-auto grid grid-cols-2 gap-1.5 pt-1">
+              {[...months].reverse().map((m) => {
+                const active = selectedKeys.includes(m.key)
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => {
+                      if (groupMode) {
+                        handleToggleMonthInGroup(m.key)
+                      } else {
+                        handleSelectSingleMonth(m.key)
+                      }
+                    }}
+                    className={cn(
+                      'flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors text-left',
+                      active
+                        ? 'bg-monedex-tertiary text-monedex-light border-monedex-tertiary'
+                        : 'bg-background text-foreground border-border hover:bg-muted'
+                    )}
+                  >
+                    <span className="truncate">{m.label}</span>
+                    {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                  </button>
+                )
+              })}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
 
       {/* 4 KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -406,13 +448,40 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
                 <thead>
                   <tr className="border-b text-xs text-muted-foreground uppercase">
                     <th className="py-2 pr-2 text-left">#</th>
-                    <th className="py-2 pr-2 text-left">Concepto</th>
-                    <th className="py-2 px-2 text-right">Movs.</th>
-                    <th className="py-2 pl-2 text-right">Total</th>
+                    <th className="py-2 pr-2 text-left">
+                      <button
+                        type="button"
+                        onClick={() => { toggleConceptSort('name') }}
+                        className="inline-flex items-center gap-1 hover:text-foreground"
+                      >
+                        Concepto
+                        <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2 px-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => { toggleConceptSort('count') }}
+                        className="inline-flex items-center gap-1 hover:text-foreground ml-auto"
+                      >
+                        Movs.
+                        <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2 pl-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => { toggleConceptSort('total') }}
+                        className="inline-flex items-center gap-1 hover:text-foreground ml-auto"
+                      >
+                        Total
+                        <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {summary.topConcepts.length === 0
+                  {sortedConcepts.length === 0
                     ? (
                       <tr>
                         <td colSpan={4} className="py-4 text-center text-muted-foreground">
@@ -420,7 +489,7 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
                         </td>
                       </tr>
                       )
-                    : summary.topConcepts.map((c, idx) => (
+                    : sortedConcepts.map((c, idx) => (
                       <tr key={c.name} className="border-b last:border-b-0">
                         <td className="py-2 pr-2 text-muted-foreground">{idx + 1}</td>
                         <td className="py-2 pr-2 font-medium max-w-[140px] sm:max-w-none truncate">{c.name}</td>
@@ -434,101 +503,6 @@ export function AnalyticsDashboard({ months, budgets }: AnalyticsDashboardProps)
           </CardContent>
         </Card>
       </div>
-
-      {/* Presupuesto vs Gasto real */}
-      <Card className="min-w-0">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base sm:text-lg">
-            Presupuesto vs. Gasto real {summary.monthCount > 1 ? `(promedio de ${summary.monthCount} meses)` : 'mensual'}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {/* Vista móvil en tarjetas */}
-          <div className="space-y-3 sm:hidden">
-            {summary.budgetComparison.map((b) => {
-              let statusLabel = 'En meta'
-              let badgeVariant: 'default' | 'secondary' | 'destructive' = 'secondary'
-              if (b.diff > 50) {
-                statusLabel = 'Rebasado'
-                badgeVariant = 'destructive'
-              } else if (b.diff > 0) {
-                statusLabel = 'Casi en meta'
-                badgeVariant = 'default'
-              }
-              return (
-                <div key={`${b.name}-${b.category}-mobile`} className="rounded-lg border p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-sm truncate">{b.name}</p>
-                      <p className="text-xs text-muted-foreground truncate">{b.category}</p>
-                    </div>
-                    <Badge variant={badgeVariant} className="shrink-0">{statusLabel}</Badge>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t">
-                    <div>
-                      <p className="text-muted-foreground">Meta</p>
-                      <p className="font-medium tabular-nums">{formatMXN(b.amount)}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">{summary.monthCount > 1 ? 'Prom.' : 'Real'}</p>
-                      <p className="font-medium tabular-nums">{formatMXN(b.avgMonthly)}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-muted-foreground">Dif.</p>
-                      <p className={cn('font-semibold tabular-nums', b.diff > 0 ? 'text-rose-600' : 'text-emerald-600')}>
-                        {b.diff > 0 ? '+' : ''}{formatMXN(b.diff)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Vista escritorio en tabla */}
-          <div className="hidden sm:block overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-xs text-muted-foreground uppercase">
-                  <th className="py-2 text-left">Presupuesto</th>
-                  <th className="py-2 text-left">Categoría</th>
-                  <th className="py-2 text-right">Meta mensual</th>
-                  <th className="py-2 text-right">{summary.monthCount > 1 ? 'Promedio real' : 'Gasto real'}</th>
-                  <th className="py-2 text-right">Diferencia</th>
-                  <th className="py-2 text-left pl-3">Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.budgetComparison.map((b) => {
-                  let statusLabel = 'En meta'
-                  let badgeVariant: 'default' | 'secondary' | 'destructive' = 'secondary'
-                  if (b.diff > 50) {
-                    statusLabel = 'Rebasado'
-                    badgeVariant = 'destructive'
-                  } else if (b.diff > 0) {
-                    statusLabel = 'Casi en meta'
-                    badgeVariant = 'default'
-                  }
-                  return (
-                    <tr key={`${b.name}-${b.category}`} className="border-b last:border-b-0">
-                      <td className="py-2 font-medium">{b.name}</td>
-                      <td className="py-2 text-muted-foreground">{b.category}</td>
-                      <td className="py-2 text-right tabular-nums">{formatMXN(b.amount)}</td>
-                      <td className="py-2 text-right tabular-nums font-medium">{formatMXN(b.avgMonthly)}</td>
-                      <td className={cn('py-2 text-right tabular-nums font-semibold', b.diff > 0 ? 'text-rose-600' : 'text-emerald-600')}>
-                        {b.diff > 0 ? '+' : ''}{formatMXN(b.diff)}
-                      </td>
-                      <td className="py-2 pl-3">
-                        <Badge variant={badgeVariant}>{statusLabel}</Badge>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }

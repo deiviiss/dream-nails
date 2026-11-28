@@ -3,7 +3,7 @@ import { getBudgetSummary } from '@/actions/monedex/budget/get-budget-summary'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import SelectableBudgetCards from '@/components/monedex/budget/SelectableBudgetCards'
 import FilterMonth from '@/components/monedex/filter-month'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -11,8 +11,9 @@ export default async function BudgetPage(props: {
   searchParams: SearchParams
 }) {
   const searchParams = await props.searchParams
-  const currentMonth = new Date().getMonth() + 1
-  const currentYear = new Date().getFullYear()
+  const now = new Date()
+  const currentMonth = now.getMonth() + 1
+  const currentYear = now.getFullYear()
   const month = Number(searchParams.month) || Number(currentMonth)
   const year = Number(searchParams.year) || currentYear
 
@@ -21,6 +22,12 @@ export default async function BudgetPage(props: {
   if (!budgetCategories || !globalSummary) {
     return <div>Error loading budget data</div>
   }
+
+  const freeMoneyReal = globalSummary.balanceTotal - globalSummary.totalPending
+  const isCurrentMonth = month === currentMonth && year === currentYear
+  const daysInMonth = new Date(year, month, 0).getDate()
+  const daysRemaining = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : 0
+  const monthProgressPct = isCurrentMonth ? (now.getDate() / daysInMonth) * 100 : 100
 
   return (
     <section className="container mx-auto space-y-6">
@@ -33,52 +40,67 @@ export default async function BudgetPage(props: {
       </div>
 
       {/* Global Indicators */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border rounded-xl">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Balance Total</CardTitle>
-            <RiMoneyDollarCircleLine className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${globalSummary.balanceTotal.toFixed(2)}</div>
-          </CardContent>
-        </Card>
-
-        <Card className="border rounded-xl">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Presupuesto Total</CardTitle>
-            <RiWalletLine className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${globalSummary.totalBudget.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">
-              Suma de todas las categorías
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-medium">
+              <span>Dinero libre real</span>
+              <RiMoneyDollarCircleLine className="w-4 h-4 shrink-0 text-emerald-600" />
+            </div>
+            <p className={`text-xl sm:text-2xl font-bold tabular-nums ${freeMoneyReal >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+              ${freeMoneyReal.toFixed(2)}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              Balance Total: ${globalSummary.balanceTotal.toFixed(2)}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border rounded-xl">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Pagado</CardTitle>
-            <RiMoneyDollarCircleLine className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">${globalSummary.totalPaid.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">
-              Gastos del mes
+        <Card>
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-medium">
+              <span>Presupuesto total</span>
+              <RiWalletLine className="w-4 h-4 shrink-0 text-muted-foreground" />
+            </div>
+            <p className="text-xl sm:text-2xl font-bold tabular-nums">
+              ${globalSummary.totalBudget.toFixed(2)}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              Suma de {budgetCategories.length} categorías
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border rounded-xl">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pendiente</CardTitle>
-            <RiTimeLine className="h-4 w-4 text-orange-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">${globalSummary.totalPending.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">
-              Suma de pendientes por categoría
+        <Card>
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-medium">
+              <span>Total pagado</span>
+              <RiMoneyDollarCircleLine
+                className={`w-4 h-4 shrink-0 ${globalSummary.totalExceeded > 0 ? 'text-rose-600' : 'text-emerald-600'}`}
+              />
+            </div>
+            <p className={`text-xl sm:text-2xl font-bold tabular-nums ${globalSummary.totalExceeded > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+              ${globalSummary.totalPaid.toFixed(2)}
+            </p>
+            <p className={`text-xs truncate ${globalSummary.totalExceeded > 0 ? 'text-rose-600 font-medium' : 'text-muted-foreground'}`}>
+              {globalSummary.totalExceeded > 0
+                ? `Incluye +$${globalSummary.totalExceeded.toFixed(2)} excedidos`
+                : 'Gastos del mes'}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-xs text-muted-foreground uppercase font-medium">
+              <span>Pendiente</span>
+              <RiTimeLine className="w-4 h-4 shrink-0 text-orange-600" />
+            </div>
+            <p className="text-xl sm:text-2xl font-bold tabular-nums text-orange-600">
+              ${globalSummary.totalPending.toFixed(2)}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              Por gastar en categorías en meta
             </p>
           </CardContent>
         </Card>
@@ -104,7 +126,12 @@ export default async function BudgetPage(props: {
             </Card>)
           : (
             <div>
-              <SelectableBudgetCards categories={budgetCategories} field="budgetAmount" />
+              <SelectableBudgetCards
+                categories={budgetCategories}
+                field="budgetAmount"
+                daysRemaining={daysRemaining}
+                monthProgressPct={monthProgressPct}
+              />
             </div>)}
       </div>
     </section>

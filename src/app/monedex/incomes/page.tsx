@@ -47,7 +47,7 @@ export default async function IncomesPage(props: {
       <IncomeByCategorySection incomeByCategory={incomeByCategory} totalIncome={totalIncome} />
 
       <div className='my-3 flex items-center justify-between gap-2 md:mt-8'>
-        <Search placeholder='Buscar gastos...' />
+        <Search placeholder='Buscar ingresos...' />
         <div className='hidden md:block'>
           <CreateIncome />
         </div>

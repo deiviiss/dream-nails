@@ -19,6 +19,8 @@ interface BudgetCardProps {
   difference: number
   differencePercentage: number
   expenseCategoryId: number
+  daysRemaining?: number
+  monthProgressPct?: number
 }
 
 export function BudgetCard({
@@ -28,7 +30,9 @@ export function BudgetCard({
   paidAmount,
   difference,
   differencePercentage,
-  expenseCategoryId
+  expenseCategoryId,
+  daysRemaining = 0,
+  monthProgressPct = 100
 }: BudgetCardProps) {
   const router = useRouter()
   const [isEditing, setIsEditing] = useState(false)
@@ -41,6 +45,13 @@ export function BudgetCard({
 
   const isOverBudget = difference < 0
   const isPositive = difference >= 0
+  const spentPct = budgetAmount > 0 ? (paidAmount / budgetAmount) * 100 : 0
+  const dailyAllowance = daysRemaining > 0 && difference > 0 ? difference / daysRemaining : 0
+  const pacingStatus = isOverBudget
+    ? 'Rebasado'
+    : daysRemaining > 0 && spentPct > monthProgressPct + 10
+      ? 'Acelerado'
+      : 'En ritmo'
 
   const handleEdit = () => {
     setIsEditing(true)
@@ -233,6 +244,18 @@ export function BudgetCard({
             </div>
           </div>
         </div>
+
+        {daysRemaining > 0 && !isOverBudget && (
+          <div className={cn(
+            'mt-2 p-2 border rounded-lg flex items-center justify-between text-xs',
+            pacingStatus === 'Acelerado'
+              ? 'bg-amber-50 border-amber-200 text-amber-700'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          )}>
+            <span className="font-semibold">{pacingStatus}</span>
+            <span>Quedan ${dailyAllowance.toFixed(2)}/día ({daysRemaining} d)</span>
+          </div>
+        )}
 
         {isOverBudget && (
           <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded-lg">

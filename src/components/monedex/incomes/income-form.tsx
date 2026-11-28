@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
 import { evaluate } from 'mathjs'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { FaDollarSign } from 'react-icons/fa'
@@ -81,6 +81,7 @@ const noticeSuccessSaved = () => {
 export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const submittingRef = useRef(false)
   const [isCalculatorAmountOpen, setIsCalculatorAmountOpen] = useState(false)
 
   // Resolve the wallet that was previously linked to this income (for edit mode)
@@ -101,32 +102,39 @@ export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => 
   })
 
   const onSubmit = async (values: z.infer<typeof incomeSchema>) => {
+    if (submittingRef.current) return
+    submittingRef.current = true
     setIsSubmitting(true)
 
-    const formData = new FormData()
+    try {
+      const formData = new FormData()
 
-    if (values.id) {
-      formData.append('id', values.id.toString())
-    }
+      if (values.id) {
+        formData.append('id', values.id.toString())
+      }
 
-    formData.append('name', values.name)
-    formData.append('amount', values.amount.toString())
-    formData.append('walletId', values.walletId.toString())
-    formData.append('incomeDate', values.incomeDate.toISOString())
-    formData.append('incomeCategoryId', values.incomeCategoryId.toString())
+      formData.append('name', values.name)
+      formData.append('amount', values.amount.toString())
+      formData.append('walletId', values.walletId.toString())
+      formData.append('incomeDate', values.incomeDate.toISOString())
+      formData.append('incomeCategoryId', values.incomeCategoryId.toString())
 
-    const { ok } = await createUpdateIncome(formData)
+      const { ok } = await createUpdateIncome(formData)
 
-    if (!ok) {
+      if (!ok) {
+        noticeFailSaved()
+        submittingRef.current = false
+        setIsSubmitting(false)
+        return
+      }
+
+      noticeSuccessSaved()
+      router.push('/monedex/incomes')
+    } catch {
       noticeFailSaved()
+      submittingRef.current = false
       setIsSubmitting(false)
-      return
     }
-
-    setIsSubmitting(false)
-    noticeSuccessSaved()
-
-    router.push('/monedex/incomes')
   }
 
   return (

@@ -22,17 +22,10 @@ export interface MonthlyAnalyticsItem {
   concepts: Record<string, ConceptMetric>
 }
 
-export interface BudgetMetaItem {
-  name: string
-  category: string
-  amount: number
-}
-
 export interface AnalyticsDataResponse {
   ok: boolean
   message?: string
   months: MonthlyAnalyticsItem[]
-  budgets: BudgetMetaItem[]
 }
 
 const MONTH_NAMES_ES = [
@@ -78,13 +71,12 @@ export async function getAnalyticsData(): Promise<AnalyticsDataResponse> {
     return {
       ok: false,
       message: 'No autorizado',
-      months: [],
-      budgets: []
+      months: []
     }
   }
 
   try {
-    const [expenses, incomes, transfers, budgetCategories] = await Promise.all([
+    const [expenses, incomes, transfers] = await Promise.all([
       prisma.expense.findMany({
         select: {
           amount: true,
@@ -110,14 +102,6 @@ export async function getAnalyticsData(): Promise<AnalyticsDataResponse> {
           fromWallet: { select: { type: true } },
           toWallet: { select: { type: true } }
         }
-      }),
-      prisma.budgetCategory.findMany({
-        select: {
-          name: true,
-          amount: true,
-          expense_category: { select: { name: true } }
-        },
-        orderBy: { amount: 'desc' }
       })
     ])
 
@@ -193,23 +177,15 @@ export async function getAnalyticsData(): Promise<AnalyticsDataResponse> {
         }
       })
 
-    const budgets: BudgetMetaItem[] = budgetCategories.map((b: { name: string, amount: number, expense_category: { name: string } }) => ({
-      name: b.name,
-      category: b.expense_category.name,
-      amount: Number(b.amount.toFixed(2))
-    }))
-
     return {
       ok: true,
-      months,
-      budgets
+      months
     }
   } catch {
     return {
       ok: false,
       message: 'Error al consultar los datos de analítica',
-      months: [],
-      budgets: []
+      months: []
     }
   }
 }
