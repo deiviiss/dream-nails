@@ -1,7 +1,7 @@
 'use client'
 
 import { clsx } from 'clsx'
-import { ArrowLeftRight, MoreHorizontal, Search } from 'lucide-react'
+import { ArrowLeftRight, BarChart3, MoreHorizontal, Search } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BiCategory, BiLocationPlus } from 'react-icons/bi'
@@ -19,6 +19,7 @@ const primaryLinks = [
 ]
 
 const secondaryLinks = [
+  { name: 'Analítica', href: '/monedex/analytics', icon: BarChart3 },
   { name: 'Buscar Gastos', href: '/monedex/search-expenses', icon: Search },
   { name: 'Gastos sin Presupuesto', href: '/monedex/unbudgeted-expenses', icon: TbCurrencyDollar },
   { name: 'Transferencias', href: '/monedex/transfers', icon: ArrowLeftRight },
