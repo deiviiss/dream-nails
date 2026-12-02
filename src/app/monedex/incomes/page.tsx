@@ -1,9 +1,11 @@
 import { type Metadata } from 'next'
 import { getUserSessionServer } from '@/actions'
+import { fetchExpectedIncomes } from '@/actions/monedex/incomes/fetch-expected-incomes'
 import { fetchTotalIcomesPages } from '@/actions/monedex/incomes/fetch-total-incomes-pages'
 import { getIncomeByCategory } from '@/actions/monedex/incomes/get-income-by-category'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import FilterMonth from '@/components/monedex/filter-month'
+import { ExpectedIncomesSection } from '@/components/monedex/incomes/expected-incomes-section'
 import { CreateIncome } from '@/components/monedex/incomes/income-buttons'
 import IncomeByCategorySection from '@/components/monedex/incomes/income-by-category'
 import IncomesTable from '@/components/monedex/incomes/income-table'
@@ -31,8 +33,11 @@ export default async function IncomesPage(props: {
   const user = await getUserSessionServer()
   const isAdmin = user?.role === 'admin'
 
-  const totalPages = await fetchTotalIcomesPages(query, Number(month), Number(year))
-  const { incomeByCategory, totalIncome } = await getIncomeByCategory(Number(month), Number(year))
+  const [totalPages, { incomeByCategory, totalIncome }, expectedIncomes] = await Promise.all([
+    fetchTotalIcomesPages(query, Number(month), Number(year)),
+    getIncomeByCategory(Number(month), Number(year)),
+    fetchExpectedIncomes(Number(month), Number(year))
+  ])
 
   return (
     <main className='container mx-auto space-y-6'>
@@ -43,6 +48,8 @@ export default async function IncomesPage(props: {
       <div className='flex flex-col gap-2'>
         <FilterMonth />
       </div>
+
+      <ExpectedIncomesSection items={expectedIncomes} />
 
       <IncomeByCategorySection incomeByCategory={incomeByCategory} totalIncome={totalIncome} />
 

@@ -71,6 +71,7 @@ export const getBudgetSummary = async ({
           totalPaid: 0,
           totalPending: 0,
           totalExceeded: 0,
+          totalExpectedIncome: 0,
           balanceTotal: 0
         }
       }
@@ -86,6 +87,7 @@ export const getBudgetSummary = async ({
         excludeFromBalance: true,
         incomes: {
           where: {
+            is_expected: false,
             income_date: {
               gte: startDateBalance
             }
@@ -178,11 +180,26 @@ export const getBudgetSummary = async ({
       0
     )
 
+    const expectedIncomesAgg = await prisma.income.aggregate({
+      where: {
+        is_expected: true,
+        income_date: {
+          gte: startDateExpensesBadge,
+          lt: endDateExpensesBadge
+        }
+      },
+      _sum: {
+        amount: true
+      }
+    })
+    const totalExpectedIncome = expectedIncomesAgg._sum.amount || 0
+
     const globalSummary = {
       totalBudget,
       totalPaid,
       totalPending,
       totalExceeded,
+      totalExpectedIncome,
       balanceTotal
     }
 

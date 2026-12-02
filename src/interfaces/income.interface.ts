@@ -7,6 +7,7 @@ export interface Income {
   incomeDate: Date
   incomeMonth: number
   incomeCategoryId: number
+  isExpected?: boolean
   incomeCategory: IncomeCategory
   userId: number
 }

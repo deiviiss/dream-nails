@@ -27,7 +27,8 @@ export const deleteIncomeById = async (id: number) => {
       },
       select: {
         wallet_id: true,
-        amount: true
+        amount: true,
+        is_expected: true
       }
     })
 
@@ -38,14 +39,16 @@ export const deleteIncomeById = async (id: number) => {
       }
     }
 
-    await prisma.wallet.update({
-      where: { id: income.wallet_id },
-      data: {
-        balance: {
-          decrement: income.amount
+    if (!income.is_expected) {
+      await prisma.wallet.update({
+        where: { id: income.wallet_id },
+        data: {
+          balance: {
+            decrement: income.amount
+          }
         }
-      }
-    })
+      })
+    }
 
     // delete income
     await prisma.income.delete({
@@ -53,6 +56,8 @@ export const deleteIncomeById = async (id: number) => {
     })
 
     revalidatePath('/monedex/incomes')
+    revalidatePath('/monedex/budget')
+    revalidatePath('/monedex/dashboard')
 
     return {
       ok: true,

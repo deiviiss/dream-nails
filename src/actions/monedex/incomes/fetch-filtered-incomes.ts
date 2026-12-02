@@ -20,6 +20,7 @@ export async function fetchFilteredIncomes(
   try {
     const incomes = await prisma.income.findMany({
       where: {
+        is_expected: false,
         income_month: { equals: Number(month) },
         income_date: { gte: startDate, lt: endDate },
         AND: [

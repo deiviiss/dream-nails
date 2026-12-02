@@ -89,6 +89,9 @@ export async function getAnalyticsData(): Promise<AnalyticsDataResponse> {
         orderBy: { expense_date: 'asc' }
       }),
       prisma.income.findMany({
+        where: {
+          is_expected: false
+        },
         select: {
           amount: true,
           income_date: true

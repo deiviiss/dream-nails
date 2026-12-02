@@ -42,6 +42,7 @@ export const fetchIncomeById = async (id: number): Promise<Response> => {
       incomeDate: incomeDB.income_date,
       incomeMonth: incomeDB.income_month,
       incomeCategoryId: incomeDB.income_category_id,
+      isExpected: incomeDB.is_expected,
       incomeCategory: {
         id: incomeDB.income_category.id,
         name: incomeDB.income_category.name

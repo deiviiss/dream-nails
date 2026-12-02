@@ -55,7 +55,8 @@ const incomeSchema = z.object({
   incomeCategoryId: z
     .number({ required_error: 'La categoría del ingreso es requerida.' })
     .int({ message: 'La categoría del ingreso debe ser un número entero.' })
-    .min(1, { message: 'La categoría del ingreso debe ser mayor o igual a 1.' })
+    .min(1, { message: 'La categoría del ingreso debe ser mayor o igual a 1.' }),
+  isExpected: z.boolean().optional().default(false)
 })
 
 interface IncomeFormProps {
@@ -93,7 +94,8 @@ export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => 
     amount: income?.amount,
     walletId: initialWalletId,
     incomeDate: income?.incomeDate ? new Date(income.incomeDate) : undefined,
-    incomeCategoryId: income?.incomeCategory.id
+    incomeCategoryId: income?.incomeCategory.id,
+    isExpected: income?.isExpected ?? false
   }
 
   const form = useForm<z.infer<typeof incomeSchema>>({
@@ -118,6 +120,7 @@ export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => 
       formData.append('walletId', values.walletId.toString())
       formData.append('incomeDate', values.incomeDate.toISOString())
       formData.append('incomeCategoryId', values.incomeCategoryId.toString())
+      formData.append('isExpected', String(Boolean(values.isExpected)))
 
       const { ok } = await createUpdateIncome(formData)
 
@@ -380,6 +383,36 @@ export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => 
                     </PopoverContent>
                   </Popover>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Expected income toggle */}
+            <FormField
+              control={form.control}
+              name='isExpected'
+              render={({ field }) => (
+                <FormItem className='mt-4 rounded-lg border bg-monedex-light/60 p-3'>
+                  <div className='flex items-start gap-3'>
+                    <FormControl>
+                      <input
+                        id='isExpected'
+                        type='checkbox'
+                        checked={Boolean(field.value)}
+                        onChange={(e) => { field.onChange(e.target.checked) }}
+                        disabled={isSubmitting}
+                        className='mt-1 h-4 w-4 rounded border-gray-300 accent-monedex-tertiary cursor-pointer'
+                      />
+                    </FormControl>
+                    <div className='space-y-0.5'>
+                      <label htmlFor='isExpected' className='text-sm font-medium text-monedex-primary cursor-pointer'>
+                        Es ingreso esperado (aún no lo cobro)
+                      </label>
+                      <p className='text-xs text-muted-foreground'>
+                        No afectará el saldo real de tu cartera hasta que confirmes el cobro.
+                      </p>
+                    </div>
+                  </div>
                 </FormItem>
               )}
             />
