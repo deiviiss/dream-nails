@@ -1,8 +1,15 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
+import { FiCheck, FiEdit2, FiTrash2, FiX } from 'react-icons/fi'
+import { createUpdateBudgetCategory } from '@/actions/monedex/budget/create-update-budget-category'
+import { deleteBudgetCategory } from '@/actions/monedex/budget/delete-budget-category'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 interface BudgetCategoryItem {
@@ -35,7 +42,11 @@ export default function SelectableBudgetCards({
   daysRemaining?: number
   monthProgressPct?: number
 }) {
+  const router = useRouter()
   const [sortBy, setSortBy] = useState<BudgetSortKey>('over-first')
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editData, setEditData] = useState({ name: '', budgetAmount: '' })
 
   const sortedCategories = useMemo(() => {
     const list = [...categories]
@@ -63,9 +74,72 @@ export default function SelectableBudgetCards({
     return { label: 'En meta', variant: 'secondary' }
   }
 
+  const startEdit = (cat: BudgetCategoryItem): void => {
+    setEditingId(cat.id)
+    setEditData({
+      name: cat.name,
+      budgetAmount: cat.budgetAmount.toString()
+    })
+  }
+
+  const cancelEdit = (): void => {
+    setEditingId(null)
+    setEditData({ name: '', budgetAmount: '' })
+  }
+
+  const saveEdit = async (cat: BudgetCategoryItem): Promise<void> => {
+    const parsedAmount = parseFloat(editData.budgetAmount)
+    if (!editData.name.trim() || isNaN(parsedAmount) || parsedAmount <= 0) {
+      toast.error('Por favor ingresa un nombre y un monto válido mayor a 0')
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const result = await createUpdateBudgetCategory({
+        id: cat.id,
+        name: editData.name.trim(),
+        amount: parsedAmount,
+        expense_category_id: cat.expenseCategoryId
+      })
+      if (result.ok) {
+        toast.success('Presupuesto actualizado correctamente')
+        setEditingId(null)
+        router.refresh()
+      } else {
+        toast.error(result.message || 'Error al actualizar el presupuesto')
+      }
+    } catch {
+      toast.error('Error inesperado al actualizar el presupuesto')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleDelete = async (id: number): Promise<void> => {
+    if (!confirm('¿Está seguro de que desea eliminar esta categoría de presupuesto?')) {
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const result = await deleteBudgetCategory(id)
+      if (result.ok) {
+        toast.success('Categoría eliminada correctamente')
+        router.refresh()
+      } else {
+        toast.error(result.message || 'Error al eliminar la categoría')
+      }
+    } catch {
+      toast.error('Error inesperado al eliminar la categoría')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <Card className="min-w-0">
-      <CardHeader className="pb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <CardHeader className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <CardTitle className="text-base sm:text-lg">
           Presupuesto vs. Gasto real mensual
         </CardTitle>
@@ -83,31 +157,111 @@ export default function SelectableBudgetCards({
         </select>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className='p-3'>
         {/* Vista móvil en tarjetas limpias */}
         <div className="space-y-3 sm:hidden">
           {sortedCategories.map((cat) => {
             const status = getStatus(cat)
             const diffDisplay = cat.paidAmount - cat.budgetAmount
             const dailyAllowance = daysRemaining > 0 && cat.difference > 0 ? cat.difference / daysRemaining : 0
+            const isEditing = editingId === cat.id
+
             return (
               <div key={`${cat.id}-mobile`} className="rounded-lg border p-3 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm truncate">{cat.name}</p>
-                    {daysRemaining > 0 && cat.difference > 0 && (
-                      <p className="text-xs text-muted-foreground">
-                        Quedan {formatMXN(dailyAllowance)}/día ({daysRemaining} d)
-                      </p>
-                    )}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    {isEditing
+                      ? (
+                        <Input
+                          value={editData.name}
+                          onChange={(e) => { setEditData((prev) => ({ ...prev, name: e.target.value })) }}
+                          disabled={isSubmitting}
+                          className="h-8 text-sm font-semibold"
+                          placeholder="Nombre"
+                        />
+                        )
+                      : (
+                        <>
+                          <p className="font-semibold text-sm truncate">{cat.name}</p>
+                          {daysRemaining > 0 && cat.difference > 0 && (
+                            <p className="text-xs text-muted-foreground">
+                              Quedan {formatMXN(dailyAllowance)}/día ({daysRemaining} d)
+                            </p>
+                          )}
+                        </>
+                        )}
                   </div>
-                  <Badge variant={status.variant} className="shrink-0">{status.label}</Badge>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    {!isEditing && <Badge variant={status.variant}>{status.label}</Badge>}
+                    {isEditing
+                      ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={isSubmitting}
+                            onClick={() => { void saveEdit(cat) }}
+                            className="h-7 w-7 p-0 text-emerald-600"
+                            aria-label="Guardar presupuesto"
+                          >
+                            <FiCheck className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={isSubmitting}
+                            onClick={cancelEdit}
+                            className="h-7 w-7 p-0 text-muted-foreground"
+                            aria-label="Cancelar edición"
+                          >
+                            <FiX className="h-4 w-4" />
+                          </Button>
+                        </>
+                        )
+                      : (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={isSubmitting}
+                            onClick={() => { startEdit(cat) }}
+                            className="h-7 w-7 p-0 text-blue-600"
+                            aria-label="Editar presupuesto"
+                          >
+                            <FiEdit2 className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={isSubmitting}
+                            onClick={() => { void handleDelete(cat.id) }}
+                            className="h-7 w-7 p-0 text-rose-600"
+                            aria-label="Eliminar presupuesto"
+                          >
+                            <FiTrash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </>
+                        )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t">
                   <div>
                     <p className="text-muted-foreground">Meta</p>
-                    <p className="font-medium tabular-nums">{formatMXN(cat.budgetAmount)}</p>
+                    {isEditing
+                      ? (
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={editData.budgetAmount}
+                          onChange={(e) => { setEditData((prev) => ({ ...prev, budgetAmount: e.target.value })) }}
+                          disabled={isSubmitting}
+                          className="h-7 mt-0.5 text-xs tabular-nums"
+                        />
+                        )
+                      : <p className="font-medium tabular-nums">{formatMXN(cat.budgetAmount)}</p>}
                   </div>
                   <div>
                     <p className="text-muted-foreground">Real</p>
@@ -136,6 +290,7 @@ export default function SelectableBudgetCards({
                 <th className="py-2 text-right">Diferencia</th>
                 {daysRemaining > 0 && <th className="py-2 text-right">Ritmo / día</th>}
                 <th className="py-2 text-left pl-3">Estado</th>
+                <th className="py-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -143,10 +298,37 @@ export default function SelectableBudgetCards({
                 const status = getStatus(cat)
                 const diffDisplay = cat.paidAmount - cat.budgetAmount
                 const dailyAllowance = daysRemaining > 0 && cat.difference > 0 ? cat.difference / daysRemaining : 0
+                const isEditing = editingId === cat.id
+
                 return (
                   <tr key={cat.id} className="border-b last:border-b-0">
-                    <td className="py-2 font-medium">{cat.name}</td>
-                    <td className="py-2 text-right tabular-nums">{formatMXN(cat.budgetAmount)}</td>
+                    <td className="py-2 font-medium">
+                      {isEditing
+                        ? (
+                          <Input
+                            value={editData.name}
+                            onChange={(e) => { setEditData((prev) => ({ ...prev, name: e.target.value })) }}
+                            disabled={isSubmitting}
+                            className="h-8 w-44 text-sm"
+                          />
+                          )
+                        : cat.name}
+                    </td>
+                    <td className="py-2 text-right tabular-nums">
+                      {isEditing
+                        ? (
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={editData.budgetAmount}
+                            onChange={(e) => { setEditData((prev) => ({ ...prev, budgetAmount: e.target.value })) }}
+                            disabled={isSubmitting}
+                            className="h-8 w-28 ml-auto text-right text-sm tabular-nums"
+                          />
+                          )
+                        : formatMXN(cat.budgetAmount)}
+                    </td>
                     <td className="py-2 text-right tabular-nums font-medium">{formatMXN(cat.paidAmount)}</td>
                     <td className={cn('py-2 text-right tabular-nums font-semibold', diffDisplay > 0 ? 'text-rose-600' : 'text-emerald-600')}>
                       {diffDisplay > 0 ? '+' : ''}{formatMXN(diffDisplay)}
@@ -158,6 +340,59 @@ export default function SelectableBudgetCards({
                     )}
                     <td className="py-2 pl-3">
                       <Badge variant={status.variant}>{status.label}</Badge>
+                    </td>
+                    <td className="py-2 text-right">
+                      <div className="inline-flex items-center justify-end gap-1">
+                        {isEditing
+                          ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={isSubmitting}
+                                onClick={() => { void saveEdit(cat) }}
+                                className="h-8 w-8 p-0 text-emerald-600 hover:bg-emerald-50"
+                                aria-label="Guardar presupuesto"
+                              >
+                                <FiCheck className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={isSubmitting}
+                                onClick={cancelEdit}
+                                className="h-8 w-8 p-0 text-muted-foreground"
+                                aria-label="Cancelar edición"
+                              >
+                                <FiX className="h-4 w-4" />
+                              </Button>
+                            </>
+                            )
+                          : (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={isSubmitting}
+                                onClick={() => { startEdit(cat) }}
+                                className="h-8 w-8 p-0 text-blue-600 hover:bg-blue-50"
+                                aria-label="Editar presupuesto"
+                              >
+                                <FiEdit2 className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={isSubmitting}
+                                onClick={() => { void handleDelete(cat.id) }}
+                                className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50"
+                                aria-label="Eliminar presupuesto"
+                              >
+                                <FiTrash2 className="h-4 w-4" />
+                              </Button>
+                            </>
+                            )}
+                      </div>
                     </td>
                   </tr>
                 )

@@ -130,6 +130,7 @@ model Income {
   updated_at         DateTime?
   income_month       Int            @default(12)
   wallet_id          Int
+  is_expected        Boolean        @default(false)
   income_category    IncomeCategory @relation(fields: [income_category_id], references: [id])
   user               User           @relation(fields: [user_id], references: [id])
   wallet             Wallet         @relation(fields: [wallet_id], references: [id])

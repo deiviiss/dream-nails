@@ -10,6 +10,7 @@ export async function getIncomeByCategory(month: number, year: number) {
     const incomeByCategory = await prisma.income.groupBy({
       by: ['income_category_id'],
       where: {
+        is_expected: false,
         income_month: month,
         income_date: {
           gte: startDate,

@@ -24,6 +24,7 @@ export default async function BudgetPage(props: {
   }
 
   const freeMoneyReal = globalSummary.balanceTotal - globalSummary.totalPending
+  const projectedClose = freeMoneyReal + globalSummary.totalExpectedIncome
   const isCurrentMonth = month === currentMonth && year === currentYear
   const daysInMonth = new Date(year, month, 0).getDate()
   const daysRemaining = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : 0
@@ -50,9 +51,18 @@ export default async function BudgetPage(props: {
             <p className={`text-xl sm:text-2xl font-bold tabular-nums ${freeMoneyReal >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
               ${freeMoneyReal.toFixed(2)}
             </p>
-            <p className="text-xs text-muted-foreground truncate">
-              Balance Total: ${globalSummary.balanceTotal.toFixed(2)}
-            </p>
+            {globalSummary.totalExpectedIncome > 0
+              ? (
+                <div className={`mt-1 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums ${projectedClose >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                  <span>Cierre proyectado: ${projectedClose.toFixed(2)}</span>
+                  <span className="font-normal opacity-80">(+${globalSummary.totalExpectedIncome.toFixed(2)})</span>
+                </div>
+                )
+              : (
+                <p className="text-xs text-muted-foreground truncate">
+                  Balance Total: ${globalSummary.balanceTotal.toFixed(2)}
+                </p>
+                )}
           </CardContent>
         </Card>
 

@@ -14,6 +14,7 @@ export async function fetchTotalIcomesPages(query: string, month: number, year?:
 
     const count = await prisma.income.count({
       where: {
+        is_expected: false,
         AND: [
           {
             OR: [

@@ -32,7 +32,8 @@ const incomeSchema = z.object({
   incomeCategoryId: z
     .number({ required_error: 'La categoría del ingreso es requerida.' })
     .int({ message: 'La categoría del ingreso debe ser un número entero.' })
-    .min(1, { message: 'La categoría del ingreso debe ser mayor o igual a 1.' })
+    .min(1, { message: 'La categoría del ingreso debe ser mayor o igual a 1.' }),
+  isExpected: z.boolean().optional().default(false)
 })
 
 const messages = {
@@ -49,7 +50,8 @@ export const createUpdateIncome = async (formData: FormData) => {
     id: data.id ? Number(data.id) : undefined,
     walletId: data.walletId ? Number(data.walletId) : undefined,
     incomeCategoryId: data.incomeCategoryId ? Number(data.incomeCategoryId) : undefined,
-    incomeDate: data.incomeDate ? new Date(String(data.incomeDate)) : undefined
+    incomeDate: data.incomeDate ? new Date(String(data.incomeDate)) : undefined,
+    isExpected: data.isExpected === 'true'
   }
 
   const incomeParsed = incomeSchema.safeParse(dataToValidate)
@@ -70,7 +72,7 @@ export const createUpdateIncome = async (formData: FormData) => {
     return { ok: false, message: 'Credentials not valid' }
   }
 
-  const { amount, incomeCategoryId, incomeDate, walletId, name, id } = incomeParsed.data
+  const { amount, incomeCategoryId, incomeDate, walletId, name, id, isExpected } = incomeParsed.data
 
   try {
     // Fetch the selected wallet by its exact id — no longer looking up by type
@@ -90,51 +92,45 @@ export const createUpdateIncome = async (formData: FormData) => {
     if (id) {
       const oldIncome = await prisma.income.findFirst({
         where: { id },
-        select: { amount: true, wallet_id: true }
+        select: { amount: true, wallet_id: true, is_expected: true }
       })
 
       if (!oldIncome) {
         return { ok: false, message: 'Ingreso no encontrado.' }
       }
 
-      // If the wallet changed, reverse the old wallet balance and apply to the new one
-      if (oldIncome.wallet_id !== walletId) {
-        // Reverse the income from the previous wallet
+      const wasReal = !oldIncome.is_expected
+      const willBeReal = !isExpected
+
+      // Adjust wallet balances based on previous and next expected/real state
+      if (wasReal && willBeReal) {
+        if (oldIncome.wallet_id !== walletId) {
+          await prisma.wallet.update({
+            where: { id: oldIncome.wallet_id },
+            data: { balance: { decrement: oldIncome.amount } }
+          })
+          await prisma.wallet.update({
+            where: { id: walletId },
+            data: { balance: { increment: amount } }
+          })
+        } else {
+          const balanceDiff = amount - oldIncome.amount
+          await prisma.wallet.update({
+            where: { id: oldIncome.wallet_id },
+            data: { balance: { increment: balanceDiff } }
+          })
+        }
+      } else if (wasReal && !willBeReal) {
         await prisma.wallet.update({
           where: { id: oldIncome.wallet_id },
           data: { balance: { decrement: oldIncome.amount } }
         })
-
-        // Apply the new amount to the selected wallet
+      } else if (!wasReal && willBeReal) {
         await prisma.wallet.update({
           where: { id: walletId },
           data: { balance: { increment: amount } }
         })
-
-        await prisma.income.update({
-          where: { id },
-          data: {
-            name,
-            amount,
-            income_category_id: Number(incomeCategoryId),
-            income_date: incomeDate,
-            income_month: incomeDate.getMonth() + 1,
-            method,
-            wallet_id: walletId
-          }
-        })
-
-        revalidatePath(`/monedex/incomes/${id}`)
-        return { ok: true, message: messages.incomeUpdateSuccess }
       }
-
-      // Same wallet — adjust the balance by the difference
-      const balanceDiff = amount - oldIncome.amount
-
-      await prisma.wallet.update({
-        where: { id: oldIncome.wallet_id },
-        data: { balance: { increment: balanceDiff } }
-      })
 
       await prisma.income.update({
         where: { id },
@@ -142,13 +138,18 @@ export const createUpdateIncome = async (formData: FormData) => {
           name,
           amount,
           income_category_id: Number(incomeCategoryId),
+          is_expected: isExpected,
           income_date: incomeDate,
           income_month: incomeDate.getMonth() + 1,
-          method
+          method,
+          wallet_id: walletId
         }
       })
 
       revalidatePath(`/monedex/incomes/${id}`)
+      revalidatePath('/monedex/incomes')
+      revalidatePath('/monedex/budget')
+      revalidatePath('/monedex/dashboard')
       return { ok: true, message: messages.incomeUpdateSuccess }
     }
 
@@ -162,17 +163,22 @@ export const createUpdateIncome = async (formData: FormData) => {
         income_date: incomeDate,
         income_month: incomeDate.getMonth() + 1,
         income_category_id: incomeCategoryId,
+        is_expected: isExpected,
         user_id: user.id
       }
     })
 
-    // Increment the wallet balance
-    await prisma.wallet.update({
-      where: { id: walletId },
-      data: { balance: { increment: amount } }
-    })
+    // Only increment the wallet balance for real (already received) incomes
+    if (!isExpected) {
+      await prisma.wallet.update({
+        where: { id: walletId },
+        data: { balance: { increment: amount } }
+      })
+    }
 
-    revalidatePath('/monedex/incomes/')
+    revalidatePath('/monedex/incomes')
+    revalidatePath('/monedex/budget')
+    revalidatePath('/monedex/dashboard')
 
     return {
       ok: true,

@@ -52,6 +52,7 @@ export const getAllWalletsSummary = async ({
         excludeFromBalance: true,
         incomes: {
           where: {
+            is_expected: false,
             income_date: {
               gte: startDate
             }
