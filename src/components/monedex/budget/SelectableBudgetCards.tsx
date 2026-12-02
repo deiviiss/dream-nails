@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { useSelectableIds } from '@/hooks/useSelectableIds'
 import { cn } from '@/lib/utils'
 
 interface BudgetCategoryItem {
@@ -47,6 +48,19 @@ export default function SelectableBudgetCards({
   const [editingId, setEditingId] = useState<number | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [editData, setEditData] = useState({ name: '', budgetAmount: '' })
+  const { selectedIds, selectedCount, toggle, clear, isSelected } = useSelectableIds()
+
+  const selectedTotals = useMemo(() => {
+    const selected = categories.filter((c) => selectedIds.has(c.id))
+    return selected.reduce(
+      (acc, c) => ({
+        budget: acc.budget + c.budgetAmount,
+        paid: acc.paid + c.paidAmount,
+        pending: acc.pending + Math.max(c.budgetAmount - c.paidAmount, 0)
+      }),
+      { budget: 0, paid: 0, pending: 0 }
+    )
+  }, [categories, selectedIds])
 
   const sortedCategories = useMemo(() => {
     const list = [...categories]
@@ -165,11 +179,19 @@ export default function SelectableBudgetCards({
             const diffDisplay = cat.paidAmount - cat.budgetAmount
             const dailyAllowance = daysRemaining > 0 && cat.difference > 0 ? cat.difference / daysRemaining : 0
             const isEditing = editingId === cat.id
+            const selected = isSelected(cat.id)
 
             return (
-              <div key={`${cat.id}-mobile`} className="rounded-lg border p-3 space-y-2">
+              <div
+                key={`${cat.id}-mobile`}
+                onClick={() => { if (!isEditing) toggle(cat.id) }}
+                className={cn(
+                  'rounded-lg border p-3 space-y-2 cursor-pointer transition-colors',
+                  selected && 'ring-2 ring-blue-500 bg-blue-50/40'
+                )}
+              >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1" onClick={(e) => { if (isEditing) e.stopPropagation() }}>
                     {isEditing
                       ? (
                         <Input
@@ -192,7 +214,7 @@ export default function SelectableBudgetCards({
                         )}
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0" onClick={(e) => { e.stopPropagation() }}>
                     {!isEditing && <Badge variant={status.variant}>{status.label}</Badge>}
                     {isEditing
                       ? (
@@ -284,6 +306,7 @@ export default function SelectableBudgetCards({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-xs text-muted-foreground uppercase">
+                <th className="py-2 w-8 text-left" />
                 <th className="py-2 text-left">Presupuesto</th>
                 <th className="py-2 text-right">Meta mensual</th>
                 <th className="py-2 text-right">Gasto real</th>
@@ -299,10 +322,27 @@ export default function SelectableBudgetCards({
                 const diffDisplay = cat.paidAmount - cat.budgetAmount
                 const dailyAllowance = daysRemaining > 0 && cat.difference > 0 ? cat.difference / daysRemaining : 0
                 const isEditing = editingId === cat.id
+                const selected = isSelected(cat.id)
 
                 return (
-                  <tr key={cat.id} className="border-b last:border-b-0">
-                    <td className="py-2 font-medium">
+                  <tr
+                    key={cat.id}
+                    onClick={() => { if (!isEditing) toggle(cat.id) }}
+                    className={cn(
+                      'border-b last:border-b-0 cursor-pointer transition-colors',
+                      selected ? 'bg-blue-50/70' : 'hover:bg-muted/40'
+                    )}
+                  >
+                    <td className="py-2 pr-2" onClick={(e) => { e.stopPropagation() }}>
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => { toggle(cat.id) }}
+                        aria-label={`Seleccionar ${cat.name}`}
+                        className="h-4 w-4 rounded border-gray-300 accent-blue-600 cursor-pointer"
+                      />
+                    </td>
+                    <td className="py-2 font-medium" onClick={(e) => { if (isEditing) e.stopPropagation() }}>
                       {isEditing
                         ? (
                           <Input
@@ -341,7 +381,7 @@ export default function SelectableBudgetCards({
                     <td className="py-2 pl-3">
                       <Badge variant={status.variant}>{status.label}</Badge>
                     </td>
-                    <td className="py-2 text-right">
+                    <td className="py-2 text-right" onClick={(e) => { e.stopPropagation() }}>
                       <div className="inline-flex items-center justify-end gap-1">
                         {isEditing
                           ? (
@@ -401,6 +441,28 @@ export default function SelectableBudgetCards({
           </table>
         </div>
       </CardContent>
+
+      {selectedCount > 0 && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] sm:w-auto max-w-xl rounded-xl border bg-white/95 backdrop-blur p-3 sm:px-5 shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-5 text-xs sm:text-sm">
+            <span className="font-semibold text-blue-700">
+              {selectedCount} {selectedCount === 1 ? 'seleccionada' : 'seleccionadas'}
+            </span>
+            <div className="flex items-center gap-3 tabular-nums">
+              <span>Meta: <strong>{formatMXN(selectedTotals.budget)}</strong></span>
+              <span>Real: <strong>{formatMXN(selectedTotals.paid)}</strong></span>
+              <span>Pend.: <strong>{formatMXN(selectedTotals.pending)}</strong></span>
+            </div>
+            <button
+              type="button"
+              onClick={clear}
+              className="text-xs text-muted-foreground underline hover:text-foreground"
+            >
+              Limpiar
+            </button>
+          </div>
+        </div>
+      )}
     </Card>
   )
 }

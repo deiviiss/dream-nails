@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type NextPage } from 'next'
 import { useSearchParams } from 'next/navigation'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { login } from '@/actions'
@@ -40,8 +40,13 @@ function LoginForm() {
   // const [state, dispatch] = useFormState(authenticate, undefined)
   const redirectTo = searchParams.get('redirectTo') || '/monedex'
 
+  const [isHydrated, setIsHydrated] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    setIsHydrated(true)
+  }, [])
 
   const defaultValuesForm = {
     email: '',
@@ -87,6 +92,7 @@ function LoginForm() {
 
         <Form {...form}>
           <form
+            method='post'
             className='flex flex-col justify-center items-center px-7 pt-8 pb-0 gap-y-4'
             onSubmit={form.handleSubmit(onSubmit)}
           >
@@ -131,7 +137,7 @@ function LoginForm() {
               <CardFooter>
                 <Button
                   type='submit'
-                  disabled={isSubmitting}
+                  disabled={!isHydrated || isSubmitting}
                   className='w-full'
                 >
                   {isSubmitting ? 'Ingresando...' : 'Ingresar'}
