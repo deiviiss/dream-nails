@@ -22,6 +22,9 @@ export const getExpenseCategories = async () => {
 
   try {
     const expenseCategories = await prisma.expenseCategory.findMany({
+      where: {
+        is_active: true
+      },
       select: {
         id: true,
         name: true,

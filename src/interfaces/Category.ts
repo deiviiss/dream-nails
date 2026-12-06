@@ -3,6 +3,7 @@ export interface Category {
   name: string
   description: string
   categoryType: 'expense' | 'income'
+  isActive?: boolean
 }
 
 export interface StateCategory {

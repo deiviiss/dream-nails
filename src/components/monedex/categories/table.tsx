@@ -1,4 +1,5 @@
-import { DeleteCategory, UpdateCategory } from '@/components/monedex/categories/buttons'
+import { DeleteCategory, ToggleCategoryStatus, UpdateCategory } from '@/components/monedex/categories/buttons'
+import { Badge } from '@/components/ui/badge'
 import { Spinner } from '@/components/ui/spinner'
 import { fetchFilteredCategories } from '@/lib/data'
 
@@ -33,10 +34,21 @@ export default async function CategoriesTable({
                     <div className='flex items-center justify-between border-b pb-4'>
                       <div>
                         <h1>{category.name}</h1>
+                        <Badge
+                          variant={category.is_active ? 'default' : 'secondary'}
+                          className={
+                            category.is_active
+                              ? 'mt-1 bg-emerald-100 text-emerald-800 hover:bg-emerald-100'
+                              : 'mt-1 bg-gray-200 text-gray-600 hover:bg-gray-200'
+                          }
+                        >
+                          {category.is_active ? 'Activo' : 'Inactivo'}
+                        </Badge>
                       </div>
 
-                      {/*  buttons delete - update */}
+                      {/*  buttons toggle - update - delete */}
                       <div className='flex justify-end gap-2'>
+                        <ToggleCategoryStatus id={category.id} isActive={category.is_active} />
                         <UpdateCategory id={category.id} />
                         <DeleteCategory id={category.id} />
                       </div>
@@ -62,6 +74,12 @@ export default async function CategoriesTable({
                     <th scope='col' className='px-3 py-5 font-medium'>
                       Descripción
                     </th>
+                    <th scope='col' className='px-3 py-5 font-medium'>
+                      Estado
+                    </th>
+                    <th scope='col' className='relative py-3 pl-6 pr-3'>
+                      <span className='sr-only'>Acciones</span>
+                    </th>
                   </tr>
                 </thead>
 
@@ -76,10 +94,23 @@ export default async function CategoriesTable({
                       <td className='whitespace-nowrap bg-white px-4 py-5 text-sm'>
                         {category.description}
                       </td>
-                      <td>
+                      <td className='whitespace-nowrap bg-white px-3 py-5 text-sm'>
+                        <Badge
+                          variant={category.is_active ? 'default' : 'secondary'}
+                          className={
+                            category.is_active
+                              ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100'
+                              : 'bg-gray-200 text-gray-600 hover:bg-gray-200'
+                          }
+                        >
+                          {category.is_active ? 'Activo' : 'Inactivo'}
+                        </Badge>
+                      </td>
+                      <td className='whitespace-nowrap bg-white py-3 pl-6 pr-3'>
                         <div className='flex justify-end gap-2'>
-                          {/* <UpdateCustomer id={customer.id} />
-                        <DeleteCustomer id={customer.id} /> */}
+                          <ToggleCategoryStatus id={category.id} isActive={category.is_active} />
+                          <UpdateCategory id={category.id} />
+                          <DeleteCategory id={category.id} />
                         </div>
                       </td>
                     </tr>
