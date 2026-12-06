@@ -1,13 +1,12 @@
 import { type Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import type { JSX } from 'react'
 import { FaArrowUp } from 'react-icons/fa'
 import { getUserSessionServer } from '@/actions'
 import { FloatingMenuButton } from '@/components/monedex/button-floating-menu'
 import { ButtonScrollTop } from '@/components/monedex/button-scroll-top'
 import { Footer } from '@/components/monedex/footer'
 import SideNav from '@/components/monedex/sidenav'
-
-import type { JSX } from "react";
 
 export const metadata: Metadata = {
   title: {
@@ -24,6 +23,10 @@ export default async function RootLayout({
   const user = await getUserSessionServer()
 
   if (!user) {
+    redirect('/auth/login?redirectTo=/monedex/dashboard')
+  }
+
+  if (user.role !== 'admin' && user.role !== 'stylist') {
     redirect('/')
   }
 
