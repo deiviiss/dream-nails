@@ -33,7 +33,7 @@ export default async function RootLayout({
           <SideNav />
         </div>
 
-        <div className="w-full max-w-7xl mx-auto px-3 pb-4 md:overflow-y-auto md:p-12">
+        <div className="w-full max-w-7xl mx-auto px-3 pb-10 md:overflow-y-auto md:p-12">
           {children}
         </div>
 

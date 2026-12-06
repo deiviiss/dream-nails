@@ -1,5 +1,6 @@
 'use client'
 
+import { useFormStatus } from 'react-dom'
 import { CgSpinnerTwo } from 'react-icons/cg'
 import { Button } from '@/components/ui/button'
 
@@ -12,18 +13,21 @@ interface Props {
 }
 
 export const ButtonSaved = ({ name, className, icon, variant, isSubmitting = false }: Props) => {
+  const { pending } = useFormStatus()
+  const submitting = isSubmitting || pending
+
   return (
     <Button
       variant={variant || 'default'}
-      disabled={isSubmitting}
+      disabled={submitting}
       className={className}
       type='submit'
     >
-      <span className={`flex gap-1 items-center transition-opacity duration-300 ${isSubmitting ? 'opacity-0' : 'opacity-100'}`}>
+      <span className={`flex gap-1 items-center transition-opacity duration-300 ${submitting ? 'opacity-0' : 'opacity-100'}`}>
         {icon}
         {name}
       </span>
-      <span className={`flex gap-1 items-center transition-opacity duration-300 ${isSubmitting ? 'opacity-100' : 'opacity-0'} absolute`}>
+      <span className={`flex gap-1 items-center transition-opacity duration-300 ${submitting ? 'opacity-100' : 'opacity-0'} absolute`}>
         <CgSpinnerTwo className='animate-spin h-5 w-5' />
         Guardando
       </span>

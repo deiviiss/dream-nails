@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { useFormStatus } from 'react-dom'
 import { Button } from '@/components/ui/button'
 
 interface Props {
@@ -13,11 +14,13 @@ interface Props {
 
 export const ButtonBack = ({ name, className, icon, variant, isSubmitting = false }: Props) => {
   const router = useRouter()
+  const { pending } = useFormStatus()
+  const submitting = isSubmitting || pending
 
   return (
     <Button
       variant={variant || 'default'}
-      disabled={isSubmitting}
+      disabled={submitting}
       onClick={() => { router.back() }}
       className={className}
       type='button'
