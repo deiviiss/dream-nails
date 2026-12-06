@@ -7,6 +7,8 @@ import { ButtonScrollTop } from '@/components/monedex/button-scroll-top'
 import { Footer } from '@/components/monedex/footer'
 import SideNav from '@/components/monedex/sidenav'
 
+import type { JSX } from "react";
+
 export const metadata: Metadata = {
   title: {
     template: '%s | Monedex',

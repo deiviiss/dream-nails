@@ -1,5 +1,7 @@
-'use client'
+'use client';
 import { useSession, signOut } from 'next-auth/react'
+
+import type { JSX } from "react";
 
 const LoginButton = (): JSX.Element => {
   // nextAuth

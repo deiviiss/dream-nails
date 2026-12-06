@@ -2,7 +2,7 @@
 
 import { evaluate } from 'mathjs'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type JSX } from 'react';
 import { useFormState } from 'react-dom'
 import { FaDollarSign } from 'react-icons/fa'
 import { IoWalletOutline } from 'react-icons/io5'
@@ -12,7 +12,7 @@ import { ButtonBack } from '@/components/monedex/button-back'
 import { ButtonSaved } from '@/components/monedex/button-saved'
 import { Calculator } from '@/components/ui/calculator'
 import { type Category } from '@/interfaces/Category'
-import { type ExpenseForm } from '@/interfaces/Expense'
+import { type ExpenseForm, type StateExpense } from '@/interfaces/Expense'
 import { type WalletOption } from '@/interfaces/wallet.interface'
 import { updateExpense } from '@/lib/actions'
 
@@ -35,7 +35,7 @@ export default function EditExpenseForm({
 }): JSX.Element {
   const router = useRouter()
   const updateExpenseWithId = updateExpense.bind(null, Number(expense.id))
-  const initialState = { message: null, errors: {} }
+  const initialState: StateExpense = { message: null, errors: {} }
   const [state, dispatch] = useFormState(updateExpenseWithId, initialState)
 
   const [amountValue, setAmountValue] = useState(expense.amount.toString())
@@ -324,5 +324,5 @@ export default function EditExpenseForm({
         />
       </div>
     </form>
-  )
+  );
 }

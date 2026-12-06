@@ -73,7 +73,7 @@ export type UpdateExpenseResponse =
 export async function createExpense(
   prevStateExpense: StateExpense,
   formData: FormData
-) {
+): Promise<StateExpense> {
   let expenseDateValue: FormDataEntryValue | null | Date = formData.get('expenseDate')
 
   let currentMonth = new Date().getMonth() + 1
@@ -295,7 +295,7 @@ export async function updateExpense(
   id: number,
   prevStateExpense: StateExpense,
   formData: FormData
-): Promise<UpdateExpenseResponse> {
+): Promise<StateExpense> {
   let expenseDateValue: FormDataEntryValue | null | Date =
     formData.get('expenseDate')
 

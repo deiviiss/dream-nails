@@ -5,6 +5,8 @@ import { getWalletsForForm } from '@/actions/monedex/wallets/get-wallets-for-for
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import { IncomeForm } from '@/components/monedex/incomes/income-form'
 
+import type { JSX } from "react";
+
 type Params = Promise<{ id: string }>
 
 export default async function IncomePage(props: {

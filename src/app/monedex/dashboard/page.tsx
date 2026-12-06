@@ -9,6 +9,8 @@ import { BudgetHealthWidget } from '@/components/monedex/dashboard/BudgetHealthW
 import { MetricCard } from '@/components/monedex/wallets/MetricCard'
 import { PhysicalAmountModal } from '@/components/monedex/wallets/physical-amount-modal'
 
+import type { JSX } from "react";
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export default async function DashboardPage(props: { searchParams: SearchParams }): Promise<JSX.Element> {

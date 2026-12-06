@@ -1,7 +1,7 @@
 'use client'
 import { type SalonService } from '@prisma/client'
 import axios from 'axios'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, type JSX } from 'react';
 
 import { type Props, type SalonServiceContextType } from '@/interfaces/Props'
 

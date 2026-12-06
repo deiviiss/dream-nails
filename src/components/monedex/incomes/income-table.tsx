@@ -3,6 +3,8 @@ import { fetchFilteredIncomes } from '@/actions/monedex/incomes/fetch-filtered-i
 import { Spinner } from '@/components/ui/spinner'
 import { formatDateToLocal, getDayName, formatMethod, formatCurrency } from '@/lib/helpers'
 
+import type { JSX } from "react";
+
 export default async function IncomesTable({
   query,
   currentPage,

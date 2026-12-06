@@ -3,6 +3,8 @@ import Link from 'next/link'
 
 import { arapey } from '@/config/fonts'
 
+import type { JSX } from "react";
+
 interface Breadcrumb {
   label: string
   href: string

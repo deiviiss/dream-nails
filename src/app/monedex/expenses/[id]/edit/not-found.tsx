@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { CiFaceFrown } from 'react-icons/ci'
 
+import type { JSX } from "react";
+
 export default function NotFound(): JSX.Element {
   return (
     <main className='flex h-full flex-col items-center justify-center gap-2'>

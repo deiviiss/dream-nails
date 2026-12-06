@@ -4,6 +4,8 @@ import Providers from '@/app/providers'
 import { arapey, josefin } from '@/config/fonts'
 import './globals.css'
 
+import type { JSX } from "react";
+
 export const metadata: Metadata = {
   title: 'Dream Nails',
   description:

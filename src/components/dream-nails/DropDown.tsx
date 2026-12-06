@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type JSX } from 'react';
 import { AiOutlineClose } from 'react-icons/ai'
 import { RiMenu3Fill } from 'react-icons/ri'
 

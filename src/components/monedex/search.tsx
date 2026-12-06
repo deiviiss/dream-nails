@@ -1,7 +1,9 @@
-'use client'
+'use client';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation'
 import { FaSearchDollar } from 'react-icons/fa'
 import { useDebouncedCallback } from 'use-debounce'
+
+import type { JSX } from "react";
 
 export default function Search({
   placeholder

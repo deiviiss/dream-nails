@@ -1,5 +1,7 @@
 import { type ListPrices } from '@/interfaces/Props'
 
+import type { JSX } from "react";
+
 export const ListServicesPrice = ({
   title,
   services

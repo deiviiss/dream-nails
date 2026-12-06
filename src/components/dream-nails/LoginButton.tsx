@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import type { JSX } from "react";
+
 const LoginButton = (): JSX.Element => {
   return (
     <Link href={'/auth/login'}>

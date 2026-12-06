@@ -4,6 +4,8 @@ import { fetchThoughtById } from '@/actions/diary/thoughts/fetch-thought-by-id'
 import { ThoughtForm } from '@/components/diary/thought-form'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 
+import type { JSX } from "react";
+
 type Params = Promise<{ id: string }>
 
 export default async function ThoughtPage(props: {

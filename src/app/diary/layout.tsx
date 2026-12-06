@@ -5,6 +5,8 @@ import { getUserSessionServer } from '@/actions'
 import { CreateThought } from '@/components/diary/thought-buttons'
 import { Button } from '@/components/ui/button'
 
+import type { JSX } from "react";
+
 export const metadata: Metadata = {
   title: {
     template: '%s | Diary Emotions',

@@ -1,5 +1,7 @@
 import { IoChevronDownOutline } from 'react-icons/io5'
 
+import type { JSX } from "react";
+
 const Hero = ({
   title,
   urlImg

@@ -1,5 +1,5 @@
 import { type Metadata } from 'next'
-import { Suspense } from 'react'
+import { Suspense, type JSX } from 'react';
 
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import { CreateCategory } from '@/components/monedex/categories/buttons'

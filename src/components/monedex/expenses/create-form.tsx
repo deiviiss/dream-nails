@@ -2,7 +2,7 @@
 
 import { evaluate } from 'mathjs'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type JSX } from 'react';
 import { useFormState } from 'react-dom'
 import toast from 'react-hot-toast'
 import { FaDollarSign } from 'react-icons/fa'
@@ -430,5 +430,5 @@ export default function Form({
 
       </div>
     </form>
-  )
+  );
 }

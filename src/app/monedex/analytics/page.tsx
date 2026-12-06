@@ -2,6 +2,8 @@ import { getAnalyticsData } from '@/actions/monedex/analytics/get-analytics-data
 import { AnalyticsDashboard } from '@/components/monedex/analytics/AnalyticsDashboard'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 
+import type { JSX } from "react";
+
 export default async function AnalyticsPage(): Promise<JSX.Element> {
   const { ok, months, message } = await getAnalyticsData()
 

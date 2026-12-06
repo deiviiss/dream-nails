@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { CiMail, CiPhone, CiInstagram, CiFacebook } from 'react-icons/ci'
 
+import type { JSX } from "react";
+
 const Topbar = (): JSX.Element => {
   return (
     <>

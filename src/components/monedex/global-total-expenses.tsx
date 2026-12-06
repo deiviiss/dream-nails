@@ -1,6 +1,8 @@
 import { searchGlobalExpenses } from '@/actions/monedex/expenses/search-global-expenses'
 import { formatCurrency } from '@/lib/helpers'
 
+import type { JSX } from "react";
+
 export default async function GlobalTotalExpenses({
   query,
   currentPage

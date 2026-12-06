@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowUpDown, Calendar, Check, ChevronDown, Layers, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type JSX } from 'react';
 import {
   CartesianGrid,
   Legend,

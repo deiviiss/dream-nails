@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, type JSX } from 'react';
 import { AiOutlineClose } from 'react-icons/ai'
 
 interface ModalProps {

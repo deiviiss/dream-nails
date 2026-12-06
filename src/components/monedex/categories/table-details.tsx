@@ -3,6 +3,8 @@ import { Spinner } from '@/components/ui/spinner'
 import { fetchExpenseByCategory } from '@/lib/data'
 import { formatMethod, formatCurrency } from '@/lib/helpers'
 
+import type { JSX } from "react";
+
 export default async function CategorysDetailsTable({
   query,
   month
