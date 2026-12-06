@@ -113,7 +113,7 @@ export function PhysicalAmountModal({ wallets }: PhysicalAmountModalProps) {
       <DialogTrigger asChild>
         <Button variant="outline" size={'sm'} className="gap-2">
           <IoWalletOutline className="w-4 h-4" />
-          <span className='hidden sm:block'>Update Physical Amount</span>
+          <span className='hidden sm:block'>Update Physical</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

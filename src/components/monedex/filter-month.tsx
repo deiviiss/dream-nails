@@ -1,58 +1,28 @@
 'use client'
+
 import { useSearchParams, usePathname, useRouter } from 'next/navigation'
-import { useState, type JSX } from 'react';
-import { useDebouncedCallback } from 'use-debounce'
+import { type JSX } from 'react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 
 const months = [
-  {
-    id: 1,
-    name: 'enero'
-  },
-  {
-    id: 2,
-    name: 'febrero'
-  },
-  {
-    id: 3,
-    name: 'marzo'
-  },
-  {
-    id: 4,
-    name: 'abril'
-  },
-  {
-    id: 5,
-    name: 'mayo'
-  },
-  {
-    id: 6,
-    name: 'junio'
-  },
-  {
-    id: 7,
-    name: 'julio'
-  },
-  {
-    id: 8,
-    name: 'agosto'
-  },
-  {
-    id: 9,
-    name: 'septiembre'
-  },
-  {
-    id: 10,
-    name: 'octubre'
-  },
-  {
-    id: 11,
-    name: 'noviembre'
-  },
-  {
-    id: 12,
-    name: 'diciembre'
-  }
-
+  { id: 1, name: 'Enero' },
+  { id: 2, name: 'Febrero' },
+  { id: 3, name: 'Marzo' },
+  { id: 4, name: 'Abril' },
+  { id: 5, name: 'Mayo' },
+  { id: 6, name: 'Junio' },
+  { id: 7, name: 'Julio' },
+  { id: 8, name: 'Agosto' },
+  { id: 9, name: 'Septiembre' },
+  { id: 10, name: 'Octubre' },
+  { id: 11, name: 'Noviembre' },
+  { id: 12, name: 'Diciembre' }
 ]
 
 const years = Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - i)
@@ -61,49 +31,57 @@ export default function FilterMonth(): JSX.Element {
   const filterParams = useSearchParams()
   const pathname = usePathname()
   const { replace } = useRouter()
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1)
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-  const params = new URLSearchParams(filterParams.toString())
 
-  const handleFilterMonth = useDebouncedCallback((month: string, year: string) => {
+  const currentMonth = Number(filterParams.get('month')) || new Date().getMonth() + 1
+  const currentYear = Number(filterParams.get('year')) || new Date().getFullYear()
+
+  const updateFilter = (month: string, year: string): void => {
+    const params = new URLSearchParams(filterParams.toString())
     params.set('page', '1')
     params.set('month', month)
     params.set('year', year)
-    setCurrentMonth(Number(month))
-    setCurrentYear(Number(year))
     replace(`${pathname}?${params.toString()}`)
-  }, 300)
+  }
 
   return (
-    <div className='flex gap-2'>
-      <div className='relative flex flex-1 max-w-[150px]'>
-        <select
-          id='filterMonth'
-          className='block w-full rounded-md border border-gray-200 py-2 pl-3 text-sm'
-          onChange={(e) => handleFilterMonth(e.target.value, currentYear.toString())}
-          defaultValue={currentMonth}
+    <div className="flex items-center gap-2 shrink-0">
+      <Select
+        value={String(currentMonth)}
+        onValueChange={(value) => { updateFilter(value, String(currentYear)) }}
+      >
+        <SelectTrigger
+          aria-label="Seleccionar mes"
+          className="h-9 w-[132px] bg-white text-slate-900 border-white/20 rounded-lg text-xs sm:text-sm font-medium shadow-sm"
         >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
           {months.map((month) => (
-            <option key={month.id} value={month.id}>
+            <SelectItem key={month.id} value={String(month.id)}>
               {month.name}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-      </div>
-      <div className='relative flex flex-1 max-w-[150px]'>
-        <select
-          id='filterYear'
-          className='block w-full rounded-md border border-gray-200 py-2 pl-3 text-sm'
-          onChange={(e) => handleFilterMonth(currentMonth.toString(), e.target.value)}
-          defaultValue={currentYear}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={String(currentYear)}
+        onValueChange={(value) => { updateFilter(String(currentMonth), value) }}
+      >
+        <SelectTrigger
+          aria-label="Seleccionar año"
+          className="h-9 w-[88px] bg-white text-slate-900 border-white/20 rounded-lg text-xs sm:text-sm font-medium shadow-sm"
         >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
           {years.map((year) => (
-            <option key={year} value={year}>
+            <SelectItem key={year} value={String(year)}>
               {year}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-      </div>
+        </SelectContent>
+      </Select>
     </div>
   )
 }

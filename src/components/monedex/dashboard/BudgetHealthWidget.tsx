@@ -1,5 +1,8 @@
-import { AlertTriangle, ArrowRight, CheckCircle2, Wallet } from 'lucide-react'
+'use client'
+
+import { AlertTriangle, ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Wallet } from 'lucide-react'
 import Link from 'next/link'
+import { useState, type JSX } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { getBudgetCategoryStatus } from '@/lib/budget-status'
 import { formatCurrency } from '@/lib/helpers'
@@ -27,7 +30,9 @@ export function BudgetHealthWidget({
   totalPending,
   totalExceeded,
   totalUnbudgeted
-}: BudgetHealthWidgetProps) {
+}: BudgetHealthWidgetProps): JSX.Element | null {
+  const [isExpanded, setIsExpanded] = useState(false)
+
   if (budgetCategories.length === 0 && totalUnbudgeted === 0) {
     return null
   }
@@ -47,22 +52,61 @@ export function BudgetHealthWidget({
   const globalPct = totalBudget > 0 ? Math.min((totalPaid / totalBudget) * 100, 100) : 0
 
   return (
-    <Card className="mt-4 border bg-white text-slate-900 shadow-sm">
-      <CardContent className="p-4 sm:p-5 space-y-4">
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Wallet className="w-4 h-4 text-monedex-tertiary" />
-            <h2 className="text-sm sm:text-base font-semibold">Salud del Presupuesto (Mes Actual)</h2>
+    <Card className="border bg-white text-slate-900 shadow-sm">
+      <CardContent className="px-4 py-2.5 space-y-3">
+        {/* Compact 1-line bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+              <Wallet className="w-4 h-4 text-monedex-tertiary" />
+              <span>Presupuesto:</span>
+            </span>
+            <span className="text-slate-600">
+              Restante{' '}
+              <strong className="text-emerald-600 tabular-nums">
+                {formatCurrency(totalPending)}
+              </strong>
+            </span>
+            {totalExceeded > 0 && (
+              <>
+                <span className="text-slate-300">·</span>
+                <span className="text-rose-600 font-semibold tabular-nums">
+                  +{formatCurrency(totalExceeded)} excedido
+                </span>
+              </>
+            )}
+            <span className="text-slate-300">·</span>
+            <span className="text-slate-600">
+              Sin presupuesto{' '}
+              <strong className={`tabular-nums ${totalUnbudgeted > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                {formatCurrency(totalUnbudgeted)}
+              </strong>
+            </span>
           </div>
-          <Link
-            href="/monedex/budget"
-            className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-monedex-tertiary hover:underline"
-          >
-            <span>Ver presupuesto</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => { setIsExpanded((prev) => !prev) }}
+              className="inline-flex items-center gap-1 font-medium text-monedex-tertiary hover:underline"
+            >
+              <span>{isExpanded ? 'Ocultar detalle' : 'Ver detalle'}</span>
+              {isExpanded
+                ? <ChevronUp className="w-3.5 h-3.5" />
+                : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+            <Link
+              href="/monedex/budget"
+              className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-slate-800"
+            >
+              <span>Ir a Presupuesto</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
+
+        {isExpanded && (
+          <div className="pt-3 border-t border-slate-100 space-y-4">
 
         {/* Global summary + Unbudgeted */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -167,6 +211,8 @@ export function BudgetHealthWidget({
               <span>Todas tus categorías presupuestadas están bajo control este mes.</span>
             </div>
             )}
+          </div>
+        )}
       </CardContent>
     </Card>
   )

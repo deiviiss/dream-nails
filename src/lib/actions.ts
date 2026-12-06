@@ -283,6 +283,7 @@ export async function deleteExpense(
       }
     })
     revalidatePath('/monedex/expenses')
+    revalidatePath('/monedex/dashboard')
     return { message: 'Deleted expense.' }
   } catch (error) {
     return {
