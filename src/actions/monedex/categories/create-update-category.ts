@@ -32,7 +32,8 @@ const categorySchema = z.object({
     .enum(['expense', 'income'], {
       invalid_type_error: 'El tipo de categoría es requerido.',
       message: 'El tipo de categoría es requerido.'
-    })
+    }),
+  isActive: z.boolean().optional().default(true)
 })
 
 const messages = {
@@ -46,7 +47,8 @@ export const createUpdateCategory = async (formData: FormData) => {
 
   const dataToValidate = {
     ...data,
-    id: data.id ? Number(data.id) : undefined
+    id: data.id ? Number(data.id) : undefined,
+    isActive: data.isActive === undefined ? true : data.isActive === 'true'
   }
 
   const categoryParsed = categorySchema.safeParse(dataToValidate)
@@ -58,7 +60,7 @@ export const createUpdateCategory = async (formData: FormData) => {
     }
   }
 
-  const { description, name, id, categoryType } = categoryParsed.data
+  const { description, name, id, categoryType, isActive } = categoryParsed.data
 
   try {
     // Category Expense
@@ -71,11 +73,15 @@ export const createUpdateCategory = async (formData: FormData) => {
           },
           data: {
             name,
-            description
+            description,
+            is_active: isActive
           }
         })
 
+        revalidatePath('/monedex/categories')
         revalidatePath(`/monedex/categories/${id}`)
+        revalidatePath('/monedex/expenses/create')
+        revalidatePath('/monedex/budget')
 
         return {
           ok: true,
@@ -88,11 +94,14 @@ export const createUpdateCategory = async (formData: FormData) => {
       const category = await prisma.expenseCategory.create({
         data: {
           name,
-          description
+          description,
+          is_active: isActive
         }
       })
 
-      revalidatePath('/monedex/categories/')
+      revalidatePath('/monedex/categories')
+      revalidatePath('/monedex/expenses/create')
+      revalidatePath('/monedex/budget')
 
       return {
         ok: true,

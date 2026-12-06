@@ -60,7 +60,8 @@ const categorySchema = z.object({
     .enum(['expense', 'income'], {
       invalid_type_error: 'El tipo de categoría es requerido.',
       message: 'El tipo de categoría es requerido.'
-    })
+    }),
+  isActive: z.boolean().default(true)
 })
 
 interface CategoryFormProps {
@@ -75,7 +76,8 @@ export const CategoryForm = ({ category }: CategoryFormProps) => {
     id: category?.id ? Number(category.id) : undefined,
     name: category?.name || '',
     description: category?.description || '',
-    categoryType: category?.categoryType || '' as 'expense' | 'income'
+    categoryType: category?.categoryType || '' as 'expense' | 'income',
+    isActive: category?.isActive ?? true
   }
 
   const form = useForm<z.infer<typeof categorySchema>>({
@@ -96,6 +98,9 @@ export const CategoryForm = ({ category }: CategoryFormProps) => {
     formData.append('name', categoryToSave.name)
     formData.append('description', categoryToSave.description)
     formData.append('categoryType', categoryToSave.categoryType)
+    if (categoryToSave.categoryType === 'expense') {
+      formData.append('isActive', String(categoryToSave.isActive))
+    }
 
     const { ok } = await createUpdateCategory(formData)
 
@@ -217,6 +222,36 @@ export const CategoryForm = ({ category }: CategoryFormProps) => {
               )}
             >
             </FormField>
+
+            {/* Active status (only for expense categories) */}
+            {form.watch('categoryType') === 'expense' && (
+              <FormField
+                control={form.control}
+                name='isActive'
+                render={({ field }) => (
+                  <FormItem className='mt-4 flex flex-row items-center gap-3 space-y-0 rounded-md border border-gray-200 bg-monedex-light p-3'>
+                    <FormControl>
+                      <input
+                        id='isActive'
+                        type='checkbox'
+                        checked={field.value}
+                        onChange={(e) => { field.onChange(e.target.checked) }}
+                        disabled={isSubmitting}
+                        className='h-4 w-4 rounded border-gray-300 text-monedex-tertiary focus:ring-monedex-tertiary cursor-pointer'
+                      />
+                    </FormControl>
+                    <div className='space-y-0.5'>
+                      <FormLabel htmlFor='isActive' className='text-sm font-medium text-gray-700 cursor-pointer'>
+                        Categoría activa
+                      </FormLabel>
+                      <p className='text-xs text-gray-500'>
+                        Solo las categorías activas se muestran en los formularios de gastos y presupuestos.
+                      </p>
+                    </div>
+                  </FormItem>
+                )}
+              />
+            )}
 
           </CardContent>
           <CardFooter>

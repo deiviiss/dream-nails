@@ -52,6 +52,7 @@ model ExpenseCategory {
   description    String?
   created_at     DateTime         @default(now())
   updated_at     DateTime?
+  is_active      Boolean          @default(true)
   BudgetCategory BudgetCategory[]
   expenses       Expense[]
 

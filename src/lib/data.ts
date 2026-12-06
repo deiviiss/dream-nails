@@ -245,6 +245,9 @@ export async function fetchCategoriesToForm(): Promise<Category[]> {
   noStore()
   try {
     const categoriesDb = await prisma.expenseCategory.findMany({
+      where: {
+        is_active: true
+      },
       select: {
         id: true,
         name: true,
@@ -420,7 +423,8 @@ export async function fetchCategoryById(id: number) {
       select: {
         id: true,
         name: true,
-        description: true
+        description: true,
+        is_active: true
       }
     })
 
@@ -429,9 +433,11 @@ export async function fetchCategoryById(id: number) {
     }
 
     const category = {
-      ...categoryDB,
+      id: categoryDB.id,
+      name: categoryDB.name,
       categoryType: 'expense' as 'expense',
-      description: categoryDB.description || ''
+      description: categoryDB.description || '',
+      isActive: categoryDB.is_active
     }
 
     return category

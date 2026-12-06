@@ -5,8 +5,10 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { FaRegTrashAlt } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
+import { MdBlock, MdCheckCircleOutline } from 'react-icons/md'
 import { TiPencil } from 'react-icons/ti'
 import { deleteCategoryById } from '@/actions/monedex/categories/delete-category-by-id'
+import { toggleCategoryStatus } from '@/actions/monedex/categories/toggle-category-status'
 import { Button } from '@/components/ui/button'
 
 export function CreateCategory(): JSX.Element {
@@ -100,5 +102,55 @@ export function DeleteCategory({ id }: { id: number }): JSX.Element {
       <span className='sr-only'>Borrar</span>
       <FaRegTrashAlt className='w-4' />
     </button>
+  )
+}
+
+export function ToggleCategoryStatus({
+  id,
+  isActive
+}: {
+  id: number
+  isActive: boolean
+}): JSX.Element {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleToggle = async () => {
+    setIsSubmitting(true)
+    const result = await toggleCategoryStatus(id)
+    setIsSubmitting(false)
+
+    if (!result.ok) {
+      toast.error(result.message, {
+        position: 'top-right',
+        duration: 2000
+      })
+      return
+    }
+
+    toast.success(result.message, {
+      position: 'top-right',
+      duration: 2000
+    })
+  }
+
+  return (
+    <Button
+      type='button'
+      size='icon'
+      variant='outline'
+      onClick={handleToggle}
+      disabled={isSubmitting}
+      title={isActive ? 'Desactivar categoría' : 'Activar categoría'}
+      className={
+        isActive
+          ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200 rounded-lg p-2 transition-colors'
+          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200 rounded-lg p-2 transition-colors'
+      }
+    >
+      <span className='sr-only'>
+        {isActive ? 'Desactivar categoría' : 'Activar categoría'}
+      </span>
+      {isActive ? <MdBlock className='w-4 h-4' /> : <MdCheckCircleOutline className='w-4 h-4' />}
+    </Button>
   )
 }
