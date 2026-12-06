@@ -27,7 +27,8 @@ export function Footer() {
       links: [
         { label: 'Términos y Condiciones', href: '#' },
         { label: 'Política de Privacidad', href: '#' },
-        { label: 'Política de Cookies', href: '#' }
+        { label: 'Política de Cookies', href: '#' },
+        { label: 'Acceso privado', href: '/monedex/dashboard' }
       ]
     }
   ]
