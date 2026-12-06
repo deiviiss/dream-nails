@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useSelectableIds } from '@/hooks/useSelectableIds'
+import { formatCurrency } from '@/lib/helpers'
 import { cn } from '@/lib/utils'
 
 interface BudgetCategoryItem {
@@ -56,9 +57,9 @@ export default function SelectableBudgetCards({
       (acc, c) => ({
         budget: acc.budget + c.budgetAmount,
         paid: acc.paid + c.paidAmount,
-        pending: acc.pending + Math.max(c.budgetAmount - c.paidAmount, 0)
+        difference: acc.difference + (c.paidAmount - c.budgetAmount)
       }),
-      { budget: 0, paid: 0, pending: 0 }
+      { budget: 0, paid: 0, difference: 0 }
     )
   }, [categories, selectedIds])
 
@@ -443,22 +444,25 @@ export default function SelectableBudgetCards({
       </CardContent>
 
       {selectedCount > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] sm:w-auto max-w-xl rounded-xl border bg-white/95 backdrop-blur p-3 sm:px-5 shadow-lg">
-          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-5 text-xs sm:text-sm">
-            <span className="font-semibold text-blue-700">
-              {selectedCount} {selectedCount === 1 ? 'seleccionada' : 'seleccionadas'}
-            </span>
-            <div className="flex items-center gap-3 tabular-nums">
-              <span>Meta: <strong>{formatMXN(selectedTotals.budget)}</strong></span>
-              <span>Real: <strong>{formatMXN(selectedTotals.paid)}</strong></span>
-              <span>Pend.: <strong>{formatMXN(selectedTotals.pending)}</strong></span>
+        <div className="fixed bottom-0 left-4 z-10 mb-4 max-w-[calc(100vw-6.5rem)] sm:max-w-md rounded-md bg-blue-50 p-4 border border-blue-200 shadow-md">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-blue-900">
+                {selectedCount} {selectedCount === 1 ? 'categoría seleccionada' : 'categorías seleccionadas'}
+              </p>
+              <p className={cn('text-lg font-bold tabular-nums', selectedTotals.difference > 0 ? 'text-rose-600' : 'text-blue-900')}>
+                {selectedTotals.difference > 0 ? '+' : ''}{formatCurrency(selectedTotals.difference)}
+              </p>
+              <p className="text-xs text-blue-800/80 tabular-nums">
+                Meta: {formatCurrency(selectedTotals.budget)} · Real: {formatCurrency(selectedTotals.paid)}
+              </p>
             </div>
             <button
               type="button"
               onClick={clear}
-              className="text-xs text-muted-foreground underline hover:text-foreground"
+              className="text-xs text-blue-600 hover:text-blue-800 underline shrink-0"
             >
-              Limpiar
+              Limpiar selección
             </button>
           </div>
         </div>
