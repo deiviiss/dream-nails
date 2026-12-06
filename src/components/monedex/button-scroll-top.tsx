@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export const ButtonScrollTop = ({ name, className, icon }: Props) => {
+  const pathname = usePathname()
   const [isVisible, setIsVisible] = useState(false)
   const fixedScrollThreshold = 2 // 2% scroll threshold
 
@@ -30,6 +32,17 @@ export const ButtonScrollTop = ({ name, className, icon }: Props) => {
       window.removeEventListener('scroll', handleScroll) // delete the event listener when the component is unmounted
     }
   }, [])
+
+  const models = ['expenses', 'incomes', 'places', 'categories']
+  const pathParts = pathname.split('/')
+  const isHidden =
+    pathParts[1] === 'monedex' &&
+    models.includes(pathParts[2]) &&
+    pathParts.length > 3
+
+  if (isHidden) {
+    return null
+  }
 
   return (
     <div className={`${isVisible ? 'fade-in pointer-events-auto' : 'opacity-0  pointer-events-none'}`}>
