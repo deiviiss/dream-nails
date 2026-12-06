@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoría Financiera Integral — V4</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2333;
+      --border: #253147;
+      --text: #e8eef7;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 10px 0;
+      z-index: 10;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    nav a:hover { color: var(--text); border-color: var(--accent); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
+    .info { color: var(--accent); }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    section h2 { font-size: 1.24rem; margin-bottom: 14px; }
+    section h3 { font-size: 1rem; color: var(--accent); margin: 20px 0 10px; }
+    p, li { font-size: 0.91rem; color: #d6e0ef; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .card h4 { font-size: 0.93rem; margin-bottom: 10px; color: var(--text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; gap: 10px; }
+    .bar-track { height: 9px; background: #0e1420; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #60a5fa); }
+    .bar-fill.red { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .bar-fill.amber { background: linear-gradient(90deg, #f59e0b, #eab308); }
+
+    .alert {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 6px;
+      font-size: 0.87rem;
+      margin: 14px 0;
+    }
+    .alert.warn {
+      background: rgba(245, 158, 11, 0.1);
+      border-left-color: var(--amber);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .tab-btn.green.active {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .hidden { display: none; }
+    .sim-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+      padding: 16px;
+      background: #0e1624;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .action-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .action-item:hover { border-color: var(--accent); }
+    .action-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .action-title { font-weight: 600; font-size: 0.95rem; }
+    .action-meta { font-size: 0.83rem; color: var(--muted); margin-top: 3px; }
+    .action-savings { margin-left: auto; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .trend-up { color: var(--red); font-weight: 600; }
+    .trend-down { color: var(--green); font-weight: 600; }
+    .trend-flat { color: var(--muted); }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Auditoría Financiera Integral — V4</h1>
+        <p class="subtitle">Ventana actual: <strong>Ago – Nov 2026 (90–120 días)</strong> &middot; Conceptos normalizados sin emojis &middot; 1 concepto por fila &middot; Sin historial 2023–jul 2026 ni <code>place</code></p>
+      </div>
+      <span class="badge">V4 Integral &middot; Solo lectura SQL</span>
+    </header>
+
+    <nav>
+      <a href="#resumen">Resumen KPIs</a>
+      <a href="#salud">1. Salud y Presupuestos</a>
+      <a href="#pareto">2. Pareto 80/20</a>
+      <a href="#patrones">3. Patrones y Quincena</a>
+      <a href="#hormiga">4. Hormiga y Suscripciones</a>
+      <a href="#plan">5. Plan de Ahorro</a>
+    </nav>
+
+    <div id="resumen" class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Ingreso Real Promedio (90d)</div>
+        <div class="kpi-val info">$13,614.12</div>
+        <div class="kpi-sub">Sep–Nov 2026 ($40,842.36 total)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gasto Operativo Prom. (90d)</div>
+        <div class="kpi-val">$13,063.07</div>
+        <div class="kpi-sub">Sep–Nov 2026 ($39,189.21 total)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Flujo Neto Actual (90d)</div>
+        <div class="kpi-val pos">+$551.05/mes</div>
+        <div class="kpi-sub">3 meses seguidos en positivo (+$1,653.15)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Desvío Presupuesto (15 rubros)</div>
+        <div class="kpi-val warn">+$847.80/mes</div>
+        <div class="kpi-sub">Real $9,192.60 vs Plan $8,344.80</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gasto Sin Techo (30 cats.)</div>
+        <div class="kpi-val warn">$3,870.47/mes</div>
+        <div class="kpi-sub">$11,611.41 en Sep–Nov sin límite</div>
+      </div>
+    </div>
+
+    <section id="salud">
+      <h2>1. Salud Financiera y Comparativa de Presupuestos</h2>
+      <div class="alert">
+        <strong>Contexto extraordinario aislado:</strong> En agosto 2026 hubo un gasto único de <em>Number blocks</em> ($2,024.64 en Regalos) y un ajuste de renta ($3,931.20 vs $3,000), lo que dejó agosto en -$1,772.04. En los últimos 90 días (Sep–Nov) no hay deudas ni empeños activos y el flujo mensual ya es positivo.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Flujo de Caja Mensual (Ago – Nov 2026)</h4>
+          <table>
+            <thead><tr><th>Mes</th><th class="num">Ingreso Real</th><th class="num">Gasto Real</th><th class="num">Flujo Neto</th></tr></thead>
+            <tbody>
+              <tr><td>2026-08</td><td class="num">$12,508.33</td><td class="num">$14,280.37</td><td class="num neg">-$1,772.04</td></tr>
+              <tr><td>2026-09</td><td class="num">$13,746.57</td><td class="num">$13,706.12</td><td class="num pos">+$40.45</td></tr>
+              <tr><td>2026-10</td><td class="num">$13,554.51</td><td class="num">$12,647.49</td><td class="num pos">+$907.02</td></tr>
+              <tr><td>2026-11</td><td class="num">$13,541.28</td><td class="num">$12,835.60</td><td class="num pos">+$705.68</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h4>15 Rubros Ya Presupuestados (Plan vs. Real 3m Sep–Nov)</h4>
+          <table>
+            <thead><tr><th>Categoría</th><th class="num">Plan/mes</th><th class="num">Real 3m</th><th class="num">Desvío</th></tr></thead>
+            <tbody>
+              <tr><td>Despensa</td><td class="num">$1,601.80</td><td class="num">$2,032.72</td><td class="num neg">+$430.92</td></tr>
+              <tr><td>CFE (Luz)</td><td class="num">$430.00</td><td class="num">$701.67</td><td class="num neg">+$271.67</td></tr>
+              <tr><td>Comestibles</td><td class="num">$290.00</td><td class="num">$516.00</td><td class="num neg">+$226.00</td></tr>
+              <tr><td>Mois</td><td class="num">$200.00</td><td class="num">$297.07</td><td class="num neg">+$97.07</td></tr>
+              <tr><td>Verbena</td><td class="num">$217.00</td><td class="num">$290.00</td><td class="num neg">+$73.00</td></tr>
+              <tr><td>Mascotas</td><td class="num">$141.00</td><td class="num">$183.33</td><td class="num warn">+$42.33</td></tr>
+              <tr><td>Barras - Pan</td><td class="num">$237.00</td><td class="num">$274.77</td><td class="num warn">+$37.77</td></tr>
+              <tr><td>Code (LLM)</td><td class="num">$99.00</td><td class="num">$135.67</td><td class="num warn">+$36.67</td></tr>
+              <tr><td>Combustible</td><td class="num">$450.00</td><td class="num">$461.67</td><td class="num">+$11.67</td></tr>
+              <tr><td>Comida</td><td class="num">$900.00</td><td class="num">$905.64</td><td class="num">+$5.64</td></tr>
+              <tr><td>Alquiler (Renta)</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td><td class="num pos">$0.00</td></tr>
+              <tr><td>Internet</td><td class="num">$349.00</td><td class="num">$349.00</td><td class="num pos">$0.00</td></tr>
+              <tr><td>Youtube</td><td class="num">$94.00</td><td class="num">$92.66</td><td class="num pos">-$1.34</td></tr>
+              <tr><td>Gas</td><td class="num">$136.00</td><td class="num">$82.00</td><td class="num pos">-$54.00</td></tr>
+              <tr><td>Agua</td><td class="num">$200.00</td><td class="num">$75.33</td><td class="num pos">-$124.67</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>Diseño de Presupuesto para las 30 Categorías sin Techo (Sep–Nov 2026)</h3>
+      <div class="tabs">
+        <button class="tab-btn green active" onclick="setScenario('realista', this)">Escenario Realista (-25% s/ sin techo)</button>
+        <button class="tab-btn green" onclick="setScenario('optimo', this)">Escenario Óptimo (-50% s/ sin techo)</button>
+      </div>
+
+      <div class="sim-box">
+        <div>
+          <div class="kpi-label">15 Rubros Existentes</div>
+          <div class="kpi-val">$8,344.80</div>
+        </div>
+        <div>
+          <div class="kpi-label">Nuevo Techo (30 Sin Límite)</div>
+          <div id="sc-new" class="kpi-val warn">$2,902.85</div>
+        </div>
+        <div>
+          <div class="kpi-label">Presupuesto Total Consolidado</div>
+          <div id="sc-total" class="kpi-val info">$11,247.65</div>
+        </div>
+        <div>
+          <div class="kpi-label">Ahorro Fijo Asegurado / Mes</div>
+          <div id="sc-save" class="kpi-val pos">+$2,366.47 (17.4%)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Detalle Completo de las 30 Categorías sin Techo Asignado (Sep–Nov 2026)</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th class="num">Sep</th>
+              <th class="num">Oct</th>
+              <th class="num">Nov</th>
+              <th class="num">Prom. / mes</th>
+              <th>Tendencia</th>
+              <th class="num">Realista (-25%)</th>
+              <th class="num">Óptimo (-50%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>GES</td><td class="num">$529.30</td><td class="num">$653.05</td><td class="num">$337.00</td><td class="num">$506.45</td><td class="trend-down">Bajó</td><td class="num">$380.00</td><td class="num">$253.00</td></tr>
+            <tr><td>Refrescos</td><td class="num">$400.00</td><td class="num">$393.00</td><td class="num">$418.00</td><td class="num">$403.67</td><td class="trend-up">Subió</td><td class="num">$303.00</td><td class="num">$202.00</td></tr>
+            <tr><td>Regalos</td><td class="num">$306.69</td><td class="num">$140.00</td><td class="num">$664.00</td><td class="num">$370.23</td><td class="trend-up">Subió</td><td class="num">$278.00</td><td class="num">$185.00</td></tr>
+            <tr><td>Sabritas/Dulces</td><td class="num">$210.50</td><td class="num">$310.95</td><td class="num">$476.00</td><td class="num">$332.48</td><td class="trend-up">Subió</td><td class="num">$249.00</td><td class="num">$166.00</td></tr>
+            <tr><td>Armin dulces</td><td class="num">$153.50</td><td class="num">$203.00</td><td class="num">$293.00</td><td class="num">$216.50</td><td class="trend-up">Subió</td><td class="num">$162.00</td><td class="num">$108.00</td></tr>
+            <tr><td>Moto</td><td class="num">$0.00</td><td class="num">$80.00</td><td class="num">$550.00</td><td class="num">$210.00</td><td class="trend-up">Subió</td><td class="num">$158.00</td><td class="num">$105.00</td></tr>
+            <tr><td>Educación</td><td class="num">$278.00</td><td class="num">$266.80</td><td class="num">$45.00</td><td class="num">$196.60</td><td class="trend-down">Bajó</td><td class="num">$147.00</td><td class="num">$98.00</td></tr>
+            <tr><td>Escuela</td><td class="num">$31.00</td><td class="num">$426.99</td><td class="num">$73.00</td><td class="num">$177.00</td><td class="trend-up">Subió</td><td class="num">$133.00</td><td class="num">$89.00</td></tr>
+            <tr><td>Juguetes</td><td class="num">$265.45</td><td class="num">$105.80</td><td class="num">$50.00</td><td class="num">$140.42</td><td class="trend-down">Bajó</td><td class="num">$105.00</td><td class="num">$70.00</td></tr>
+            <tr><td>Transporte</td><td class="num">$137.00</td><td class="num">$130.00</td><td class="num">$152.00</td><td class="num">$139.67</td><td class="trend-up">Subió</td><td class="num">$105.00</td><td class="num">$70.00</td></tr>
+            <tr><td>Cine</td><td class="num">$405.84</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$135.28</td><td class="trend-down">Bajó</td><td class="num">$101.00</td><td class="num">$68.00</td></tr>
+            <tr><td>Muebles</td><td class="num">$0.00</td><td class="num">$275.00</td><td class="num">$0.00</td><td class="num">$91.67</td><td class="trend-flat">Puntual</td><td class="num">$69.00</td><td class="num">$46.00</td></tr>
+            <tr><td>Halls</td><td class="num">$100.00</td><td class="num">$80.00</td><td class="num">$92.00</td><td class="num">$90.67</td><td class="trend-down">Bajó</td><td class="num">$68.00</td><td class="num">$45.00</td></tr>
+            <tr><td>Armin desayunos</td><td class="num">$0.00</td><td class="num">$140.00</td><td class="num">$100.00</td><td class="num">$80.00</td><td class="trend-up">Subió</td><td class="num">$60.00</td><td class="num">$40.00</td></tr>
+            <tr><td>Taxi</td><td class="num">$140.00</td><td class="num">$0.00</td><td class="num">$81.00</td><td class="num">$73.67</td><td class="trend-down">Bajó</td><td class="num">$55.00</td><td class="num">$37.00</td></tr>
+            <tr><td>Saldo</td><td class="num">$65.00</td><td class="num">$10.00</td><td class="num">$140.00</td><td class="num">$71.67</td><td class="trend-up">Subió</td><td class="num">$54.00</td><td class="num">$36.00</td></tr>
+            <tr><td>Armin</td><td class="num">$42.00</td><td class="num">$95.00</td><td class="num">$60.00</td><td class="num">$65.67</td><td class="trend-up">Subió</td><td class="num">$49.00</td><td class="num">$33.00</td></tr>
+            <tr><td>Armin Bebé</td><td class="num">$105.85</td><td class="num">$62.25</td><td class="num">$0.00</td><td class="num">$56.03</td><td class="trend-down">Bajó</td><td class="num">$42.00</td><td class="num">$28.00</td></tr>
+            <tr><td>Reparaciones Casa</td><td class="num">$37.68</td><td class="num">$117.98</td><td class="num">$0.00</td><td class="num">$51.89</td><td class="trend-down">Bajó</td><td class="num">$39.00</td><td class="num">$26.00</td></tr>
+            <tr><td>Tortilla</td><td class="num">$34.00</td><td class="num">$51.00</td><td class="num">$59.00</td><td class="num">$48.00</td><td class="trend-up">Subió</td><td class="num">$36.00</td><td class="num">$24.00</td></tr>
+            <tr><td>Perdido</td><td class="num">$101.50</td><td class="num">$40.00</td><td class="num">$0.00</td><td class="num">$47.17</td><td class="trend-down">Bajó</td><td class="num">$35.00</td><td class="num">$24.00</td></tr>
+            <tr><td>Idumentaria</td><td class="num">$36.00</td><td class="num">$75.00</td><td class="num">$25.00</td><td class="num">$45.33</td><td class="trend-down">Bajó</td><td class="num">$34.00</td><td class="num">$23.00</td></tr>
+            <tr><td>Valeria dulces</td><td class="num">$29.00</td><td class="num">$34.00</td><td class="num">$52.00</td><td class="num">$38.33</td><td class="trend-up">Subió</td><td class="num">$29.00</td><td class="num">$19.00</td></tr>
+            <tr><td>Medicamentos</td><td class="num">$100.00</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$33.33</td><td class="trend-down">Bajó</td><td class="num">$25.00</td><td class="num">$17.00</td></tr>
+            <tr><td>Dulces David</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$40.50</td><td class="num">$13.50</td><td class="trend-up">Subió</td><td class="num">$10.00</td><td class="num">$7.00</td></tr>
+            <tr><td>Propina</td><td class="num">$20.00</td><td class="num">$5.00</td><td class="num">$10.00</td><td class="num">$11.67</td><td class="trend-down">Bajó</td><td class="num">$9.00</td><td class="num">$6.00</td></tr>
+            <tr><td>Fruta</td><td class="num">$25.00</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$8.33</td><td class="trend-down">Bajó</td><td class="num">$6.00</td><td class="num">$4.00</td></tr>
+            <tr><td>Higiene</td><td class="num">$0.00</td><td class="num">$23.00</td><td class="num">$0.00</td><td class="num">$7.67</td><td class="trend-flat">Puntual</td><td class="num">$6.00</td><td class="num">$4.00</td></tr>
+            <tr><td>Estacionamiento</td><td class="num">$0.00</td><td class="num">$5.00</td><td class="num">$0.00</td><td class="num">$1.67</td><td class="trend-flat">Puntual</td><td class="num">$1.25</td><td class="num">$0.83</td></tr>
+            <tr><td>Baño</td><td class="num">$3.00</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num">$1.00</td><td class="trend-down">Bajó</td><td class="num">$0.75</td><td class="num">$0.50</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pareto">
+      <h2>2. Radiografía Operativa — Pareto 80/20 (Desagregado)</h2>
+      <div class="card">
+        <h4>Gastos Fijos vs. Variables (Promedio mensual Sep–Nov 2026)</h4>
+        <div class="bar-row"><div class="bar-head"><span>[FIJO] Alquiler</span><span>$3,000.00</span></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] Despensa</span><span>$2,032.72</span></div><div class="bar-track"><div class="bar-fill amber" style="width:67.8%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] Comida</span><span>$905.64</span></div><div class="bar-track"><div class="bar-fill" style="width:30.2%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[FIJO] CFE (Luz)</span><span>$701.67</span></div><div class="bar-track"><div class="bar-fill" style="width:23.4%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] Comestibles</span><span>$516.00</span></div><div class="bar-track"><div class="bar-fill red" style="width:17.2%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] GES (trabajo)</span><span>$506.45</span></div><div class="bar-track"><div class="bar-fill red" style="width:16.9%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] Combustible</span><span>$461.67</span></div><div class="bar-track"><div class="bar-fill" style="width:15.4%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] Refrescos</span><span>$403.67</span></div><div class="bar-track"><div class="bar-fill red" style="width:13.5%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[FIJO] Internet</span><span>$349.00</span></div><div class="bar-track"><div class="bar-fill" style="width:11.6%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>[VAR] Sabritas/Dulces</span><span>$332.48</span></div><div class="bar-track"><div class="bar-fill red" style="width:11.1%"></div></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Top 15 Conceptos Normalizados — Por Frecuencia (Ago–Nov)</h4>
+          <table>
+            <thead><tr><th>#</th><th>Concepto</th><th class="num">Veces</th><th class="num">Total 4m</th><th class="num">Ticket Prom.</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>chicles</td><td class="num">47</td><td class="num">$439.50</td><td class="num">$9.35</td></tr>
+              <tr><td>2</td><td>combi</td><td class="num">46</td><td class="num">$477.00</td><td class="num">$10.37</td></tr>
+              <tr><td>3</td><td>coca</td><td class="num">45</td><td class="num">$1,090.50</td><td class="num">$24.23</td></tr>
+              <tr><td>4</td><td>moto km</td><td class="num">31</td><td class="num">$1,768.89</td><td class="num">$57.06</td></tr>
+              <tr><td>5</td><td>pan</td><td class="num">30</td><td class="num">$734.50</td><td class="num">$24.48</td></tr>
+              <tr><td>6</td><td>polleria</td><td class="num">25</td><td class="num">$1,845.50</td><td class="num">$73.82</td></tr>
+              <tr><td>7</td><td>vive 100</td><td class="num">20</td><td class="num">$287.80</td><td class="num">$14.39</td></tr>
+              <tr><td>8</td><td>agua</td><td class="num">19</td><td class="num">$250.00</td><td class="num">$13.16</td></tr>
+              <tr><td>9</td><td>tortillas</td><td class="num">14</td><td class="num">$104.00</td><td class="num">$7.43</td></tr>
+              <tr><td>10</td><td>leche</td><td class="num">13</td><td class="num">$681.00</td><td class="num">$52.38</td></tr>
+              <tr><td>11</td><td>mois</td><td class="num">11</td><td class="num">$950.00</td><td class="num">$86.36</td></tr>
+              <tr><td>12</td><td>jugo</td><td class="num">11</td><td class="num">$247.50</td><td class="num">$22.50</td></tr>
+              <tr><td>13</td><td>recarga david</td><td class="num">11</td><td class="num">$150.00</td><td class="num">$13.64</td></tr>
+              <tr><td>14</td><td>despensa</td><td class="num">10</td><td class="num">$5,172.40</td><td class="num">$517.24</td></tr>
+              <tr><td>15</td><td>helado</td><td class="num">10</td><td class="num">$170.00</td><td class="num">$17.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h4>Top 15 Conceptos Normalizados — Por Monto (Ago–Nov)</h4>
+          <table>
+            <thead><tr><th>#</th><th>Concepto</th><th class="num">Veces</th><th class="num">Total 4m</th><th class="num">Ticket Prom.</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>despensa</td><td class="num">10</td><td class="num">$5,172.40</td><td class="num">$517.24</td></tr>
+              <tr><td>2</td><td>renta agosto</td><td class="num">1</td><td class="num">$3,931.20</td><td class="num">$3,931.20</td></tr>
+              <tr><td>3</td><td>alquiler</td><td class="num">1</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td></tr>
+              <tr><td>4</td><td>renta septiembre</td><td class="num">1</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td></tr>
+              <tr><td>5</td><td>renta octubre</td><td class="num">1</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td></tr>
+              <tr><td>6</td><td>number blocks</td><td class="num">1</td><td class="num">$2,024.64</td><td class="num">$2,024.64</td></tr>
+              <tr><td>7</td><td>polleria</td><td class="num">25</td><td class="num">$1,845.50</td><td class="num">$73.82</td></tr>
+              <tr><td>8</td><td>moto km</td><td class="num">31</td><td class="num">$1,768.89</td><td class="num">$57.06</td></tr>
+              <tr><td>9</td><td>cfe</td><td class="num">2</td><td class="num">$1,675.00</td><td class="num">$837.50</td></tr>
+              <tr><td>10</td><td>internet</td><td class="num">3</td><td class="num">$1,117.00</td><td class="num">$372.33</td></tr>
+              <tr><td>11</td><td>coca</td><td class="num">45</td><td class="num">$1,090.50</td><td class="num">$24.23</td></tr>
+              <tr><td>12</td><td>mois</td><td class="num">11</td><td class="num">$950.00</td><td class="num">$86.36</td></tr>
+              <tr><td>13</td><td>pan</td><td class="num">30</td><td class="num">$734.50</td><td class="num">$24.48</td></tr>
+              <tr><td>14</td><td>leche</td><td class="num">13</td><td class="num">$681.00</td><td class="num">$52.38</td></tr>
+              <tr><td>15</td><td>pizza</td><td class="num">5</td><td class="num">$606.00</td><td class="num">$121.20</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="patrones">
+      <h2>3. Patrones de Comportamiento y Efecto Quincena</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Gasto Promedio por Día Activo (Ago–Nov 2026)</h4>
+          <div class="bar-row"><div class="bar-head"><span>Días de Quincena (1–3, 15–17, 30–31)</span><span class="warn">$914.03 / día</span></div><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Entre quincena 1 (días 4–14)</span><span>$333.09 / día</span></div><div class="bar-track"><div class="bar-fill" style="width:36.4%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Entre quincena 2 (días 18–29)</span><span>$273.49 / día</span></div><div class="bar-track"><div class="bar-fill" style="width:29.9%"></div></div></div>
+
+          <h4 style="margin-top:16px">Desglose de Quincena en los Últimos 90 días (Sep–Nov: $1,063.38/día)</h4>
+          <div class="bar-row"><div class="bar-head"><span>Bloque 1: Pagos Fijos / Calendario</span><span class="info">$770.26 / día (72.43%)</span></div><div class="bar-track"><div class="bar-fill" style="width:72.43%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Bloque 2: Variable / Discrecional</span><span class="warn">$293.12 / día (27.57%)</span></div><div class="bar-track"><div class="bar-fill amber" style="width:27.57%"></div></div></div>
+          <p class="subtitle" style="margin-top:8px">Fijos en quincena: Alquiler ($9,000), Despensa ($3,587.46), CFE ($2,105), Internet ($1,047), Youtube ($277.99), Code ($110), Agua ($48). Variables: Regalos ($1,010.69), Comida ($772), Comestibles ($656), Cine ($405.84), Refrescos ($395.50), Sabritas ($374.45), GES ($315.05), Mois ($300).</p>
+        </div>
+
+        <div class="card">
+          <h4>Distribución por Día de la Semana (Ago–Nov) y Tendencia (Sep–Nov)</h4>
+          <p class="subtitle" style="margin-bottom:10px"><strong>Martes</strong> concentra el mayor monto ($13,185.46 | 120 tx) por pagos de Alquiler ($6,000), Despensa ($1,662.20), CFE ($1,290) y Regalos ($870.69). <strong>Jueves</strong> lidera en frecuencia (126 tx | $8,547.41); <strong>Lunes</strong> es el más bajo ($4,063.38 | 92 tx).</p>
+          <table>
+            <thead><tr><th>Categoría (Tendencia 3m)</th><th class="num">Sep</th><th class="num">Oct</th><th class="num">Nov</th></tr></thead>
+            <tbody>
+              <tr><td>Sabritas/Dulces (sube)</td><td class="num">$210.50</td><td class="num">$310.95</td><td class="num neg">$476.00</td></tr>
+              <tr><td>Barras - Pan (sube)</td><td class="num">$282.00</td><td class="num">$159.80</td><td class="num neg">$382.50</td></tr>
+              <tr><td>Armin dulces (sube)</td><td class="num">$153.50</td><td class="num">$203.00</td><td class="num neg">$293.00</td></tr>
+              <tr><td>Verbena (sube)</td><td class="num">$248.00</td><td class="num">$267.00</td><td class="num neg">$355.00</td></tr>
+              <tr><td>Mois (sube)</td><td class="num">$320.00</td><td class="num">$200.00</td><td class="num neg">$371.22</td></tr>
+              <tr><td>Moto (sube)</td><td class="num">$0.00</td><td class="num">$80.00</td><td class="num neg">$550.00</td></tr>
+              <tr><td>Comestibles (bajó)</td><td class="num">$1,053.00</td><td class="num">$205.00</td><td class="num pos">$290.00</td></tr>
+              <tr><td>Code / LLM (bajó)</td><td class="num">$209.00</td><td class="num">$99.00</td><td class="num pos">$99.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Top 15 Conceptos en Días de Quincena — Por Frecuencia (Sep–Nov)</h4>
+          <table>
+            <thead><tr><th>#</th><th>Concepto</th><th class="num">Veces</th><th class="num">Total 90d</th><th class="num">Ticket Prom.</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>combi</td><td class="num">11</td><td class="num">$110.00</td><td class="num">$10.00</td></tr>
+              <tr><td>2</td><td>coca</td><td class="num">8</td><td class="num">$198.00</td><td class="num">$24.75</td></tr>
+              <tr><td>3</td><td>chicles</td><td class="num">6</td><td class="num">$46.00</td><td class="num">$7.67</td></tr>
+              <tr><td>4</td><td>despensa</td><td class="num">5</td><td class="num">$2,955.50</td><td class="num">$591.10</td></tr>
+              <tr><td>5</td><td>polleria</td><td class="num">5</td><td class="num">$430.00</td><td class="num">$86.00</td></tr>
+              <tr><td>6</td><td>pan</td><td class="num">5</td><td class="num">$142.50</td><td class="num">$28.50</td></tr>
+              <tr><td>7</td><td>recarga david</td><td class="num">5</td><td class="num">$70.00</td><td class="num">$14.00</td></tr>
+              <tr><td>8</td><td>moto km</td><td class="num">4</td><td class="num">$220.00</td><td class="num">$55.00</td></tr>
+              <tr><td>9</td><td>vive 100</td><td class="num">4</td><td class="num">$50.50</td><td class="num">$12.63</td></tr>
+              <tr><td>10</td><td>mois</td><td class="num">3</td><td class="num">$300.00</td><td class="num">$100.00</td></tr>
+              <tr><td>11</td><td>youtube</td><td class="num">3</td><td class="num">$277.99</td><td class="num">$92.66</td></tr>
+              <tr><td>12</td><td>papas</td><td class="num">3</td><td class="num">$119.00</td><td class="num">$39.67</td></tr>
+              <tr><td>13</td><td>helado</td><td class="num">3</td><td class="num">$45.00</td><td class="num">$15.00</td></tr>
+              <tr><td>14</td><td>jugo</td><td class="num">3</td><td class="num">$40.50</td><td class="num">$13.50</td></tr>
+              <tr><td>15</td><td>tortillas</td><td class="num">3</td><td class="num">$30.00</td><td class="num">$10.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h4>Top 15 Conceptos en Días de Quincena — Por Monto (Sep–Nov)</h4>
+          <table>
+            <thead><tr><th>#</th><th>Concepto</th><th class="num">Veces</th><th class="num">Total 90d</th><th class="num">Ticket Prom.</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>renta septiembre</td><td class="num">1</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td></tr>
+              <tr><td>2</td><td>alquiler</td><td class="num">1</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td></tr>
+              <tr><td>3</td><td>renta octubre</td><td class="num">1</td><td class="num">$3,000.00</td><td class="num">$3,000.00</td></tr>
+              <tr><td>4</td><td>despensa</td><td class="num">5</td><td class="num">$2,955.50</td><td class="num">$591.10</td></tr>
+              <tr><td>5</td><td>cfe</td><td class="num">2</td><td class="num">$1,675.00</td><td class="num">$837.50</td></tr>
+              <tr><td>6</td><td>internet</td><td class="num">2</td><td class="num">$698.00</td><td class="num">$349.00</td></tr>
+              <tr><td>7</td><td>comida valeria</td><td class="num">1</td><td class="num">$512.00</td><td class="num">$512.00</td></tr>
+              <tr><td>8</td><td>polleria</td><td class="num">5</td><td class="num">$430.00</td><td class="num">$86.00</td></tr>
+              <tr><td>9</td><td>cfe partial</td><td class="num">1</td><td class="num">$430.00</td><td class="num">$430.00</td></tr>
+              <tr><td>10</td><td>telmex</td><td class="num">1</td><td class="num">$349.00</td><td class="num">$349.00</td></tr>
+              <tr><td>11</td><td>mois</td><td class="num">3</td><td class="num">$300.00</td><td class="num">$100.00</td></tr>
+              <tr><td>12</td><td>pizza</td><td class="num">2</td><td class="num">$290.00</td><td class="num">$145.00</td></tr>
+              <tr><td>13</td><td>youtube</td><td class="num">3</td><td class="num">$277.99</td><td class="num">$92.66</td></tr>
+              <tr><td>14</td><td>palomitas</td><td class="num">2</td><td class="num">$267.84</td><td class="num">$133.92</td></tr>
+              <tr><td>15</td><td>kfc</td><td class="num">1</td><td class="num">$229.00</td><td class="num">$229.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="hormiga">
+      <h2>4. Gastos Hormiga y Suscripciones Activas (Últimos 90 días: Sep–Nov 2026)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Microgastos Recurrentes Activos (1 concepto por fila)</h4>
+          <table>
+            <thead><tr><th>Concepto (Categoría)</th><th class="num">Tx 90d</th><th class="num">Total 90d</th><th class="num">Mensual</th></tr></thead>
+            <tbody>
+              <tr><td>mois (Mois)</td><td class="num">7</td><td class="num">$750.00</td><td class="num neg">$250.00</td></tr>
+              <tr><td>pan (Barras - Pan)</td><td class="num">28</td><td class="num">$685.50</td><td class="num warn">$228.50</td></tr>
+              <tr><td>coca (Refrescos)</td><td class="num">18</td><td class="num">$497.00</td><td class="num neg">$165.67</td></tr>
+              <tr><td>pizza (Comestibles)</td><td class="num">3</td><td class="num">$444.00</td><td class="num">$148.00</td></tr>
+              <tr><td>burger (Comestibles)</td><td class="num">2</td><td class="num">$437.00</td><td class="num">$145.67</td></tr>
+              <tr><td>coca (GES)</td><td class="num">16</td><td class="num">$330.50</td><td class="num neg">$110.17</td></tr>
+              <tr><td>jamón queso y salchicha (Verbena)</td><td class="num">5</td><td class="num">$308.00</td><td class="num">$102.67</td></tr>
+              <tr><td>coca jugo (Refrescos)</td><td class="num">6</td><td class="num">$250.00</td><td class="num warn">$83.33</td></tr>
+              <tr><td>palomitas (Sabritas/Dulces)</td><td class="num">5</td><td class="num">$229.00</td><td class="num">$76.33</td></tr>
+              <tr><td>chicles (Halls)</td><td class="num">24</td><td class="num">$220.00</td><td class="num">$73.33</td></tr>
+              <tr><td>palomitas sabritas (Sabritas/Dulces)</td><td class="num">2</td><td class="num">$175.00</td><td class="num">$58.33</td></tr>
+              <tr><td>helado (Armin dulces)</td><td class="num">10</td><td class="num">$170.00</td><td class="num">$56.67</td></tr>
+              <tr><td>nazil (Mois)</td><td class="num">2</td><td class="num">$141.22</td><td class="num">$47.07</td></tr>
+              <tr><td>sabritas (Sabritas/Dulces)</td><td class="num">3</td><td class="num">$130.50</td><td class="num">$43.50</td></tr>
+              <tr><td>recarga david (Saldo)</td><td class="num">9</td><td class="num">$130.00</td><td class="num">$43.33</td></tr>
+              <tr><td>jugo (Refrescos)</td><td class="num">7</td><td class="num">$117.50</td><td class="num">$39.17</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h4>Suscripciones y Servicios Digitales Activos (90 días)</h4>
+          <table>
+            <thead><tr><th>Servicio</th><th class="num">Cargos 90d</th><th class="num">Total 90d</th><th class="num">Mensual</th></tr></thead>
+            <tbody>
+              <tr><td>Internet (Telmex / Internet)</td><td class="num">3</td><td class="num">$1,047.00</td><td class="num">$349.00</td></tr>
+              <tr><td>Antigravity (Code / LLM)</td><td class="num">3</td><td class="num">$297.00</td><td class="num">$99.00</td></tr>
+              <tr><td>YouTube Premium</td><td class="num">3</td><td class="num">$277.99</td><td class="num">$92.66</td></tr>
+              <tr><td>ChatGPT (cargo único en Sep)</td><td class="num">1</td><td class="num">$110.00</td><td class="num">$36.67</td></tr>
+            </tbody>
+          </table>
+          <div class="alert warn" style="margin-top:14px">
+            Las suscripciones digitales ya están estabilizadas (~$540/mes actuales sin ChatGPT). Las fugas activas reales están en <strong>bebidas (~$462/mes)</strong>, <strong>dulces/snacks (~$622/mes)</strong> y <strong>pan/antojos (~$518/mes)</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan">
+      <h2>5. Plan de Acción y Simulador de Ahorro Interactivo</h2>
+      <p style="margin-bottom:14px">Activa o desactiva cada ajuste sobre tus hábitos vigentes para calcular tu margen libre mensual y anual (sobre tu superávit base de <strong>+$551.05/mes</strong>):</p>
+
+      <label class="action-item">
+        <input type="checkbox" checked data-monthly="300.00" onchange="recalc()" />
+        <div>
+          <div class="action-title">1. Eliminar Coca + Vive 100 en GES y bajar Refrescos 65%</div>
+          <div class="action-meta">Actual 90d: ~$462.26/mes en bebidas/energizantes. Llevar termo de agua desde casa en jornada laboral.</div>
+        </div>
+        <div class="action-savings"><strong class="pos">+$300.00/mes</strong><div class="subtitle">$3,600.00/año</div></div>
+      </label>
+
+      <label class="action-item">
+        <input type="checkbox" checked data-monthly="311.00" onchange="recalc()" />
+        <div>
+          <div class="action-title">2. Tope del 50% a Sabritas/Dulces, Armin dulces y Halls</div>
+          <div class="action-meta">Actual 90d: ~$622.31/mes (en alza en nov). Comprar snacks en paquete quincenal y cortar compras de impulso.</div>
+        </div>
+        <div class="action-savings"><strong class="pos">+$311.00/mes</strong><div class="subtitle">$3,732.00/año</div></div>
+      </label>
+
+      <label class="action-item">
+        <input type="checkbox" checked data-monthly="250.00" onchange="recalc()" />
+        <div>
+          <div class="action-title">3. Regresar Comestibles + Barras - Pan + Verbena a presupuesto</div>
+          <div class="action-meta">Actual 90d: $1,080.77/mes vs $744.00 presupuestados (+$336.77 de desvío). Recortar $250/mes cierra la brecha.</div>
+        </div>
+        <div class="action-savings"><strong class="pos">+$250.00/mes</strong><div class="subtitle">$3,000.00/año</div></div>
+      </label>
+
+      <label class="action-item">
+        <input type="checkbox" checked data-monthly="97.07" onchange="recalc()" />
+        <div>
+          <div class="action-title">4. Respetar el tope presupuestado de Mois ($200/mes)</div>
+          <div class="action-meta">Actual 90d: $297.07/mes (noviembre subió a $371.22). Volver al límite de $200/mes definido en tu plan.</div>
+        </div>
+        <div class="action-savings"><strong class="pos">+$97.07/mes</strong><div class="subtitle">$1,164.84/año</div></div>
+      </label>
+
+      <div class="sim-box">
+        <div>
+          <div class="kpi-label">Ahorro Mensual del Plan</div>
+          <div id="sim-month" class="kpi-val pos">+$958.07</div>
+        </div>
+        <div>
+          <div class="kpi-label">Ahorro Anual del Plan</div>
+          <div id="sim-year" class="kpi-val pos">+$11,496.84</div>
+        </div>
+        <div>
+          <div class="kpi-label">Margen Libre Total / Mes</div>
+          <div id="sim-net" class="kpi-val pos">+$1,509.12</div>
+        </div>
+        <div>
+          <div class="kpi-label">Margen Libre Total / Año</div>
+          <div id="sim-net-year" class="kpi-val pos">+$18,109.44</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Auditoría Financiera Integral V4 &middot; Ventana Ago–Nov 2026 &middot; Consultas SELECT de solo lectura sobre PostgreSQL
+    </footer>
+  </div>
+
+  <script>
+    function setScenario(mode, btn) {
+      document.querySelectorAll('#salud .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (mode === 'realista') {
+        document.getElementById('sc-new').textContent = '$2,902.85';
+        document.getElementById('sc-total').textContent = '$11,247.65';
+        document.getElementById('sc-save').textContent = '+$2,366.47 (17.4%)';
+      } else {
+        document.getElementById('sc-new').textContent = '$1,935.24';
+        document.getElementById('sc-total').textContent = '$10,280.04';
+        document.getElementById('sc-save').textContent = '+$3,334.08 (24.5%)';
+      }
+    }
+
+    function fmt(n) {
+      return n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function recalc() {
+      let monthly = 0;
+      document.querySelectorAll('#plan input[type="checkbox"]:checked').forEach(cb => {
+        monthly += parseFloat(cb.dataset.monthly);
+      });
+      const annual = monthly * 12;
+      const totalMarginMonth = 551.05 + monthly;
+      const totalMarginYear = totalMarginMonth * 12;
+      document.getElementById('sim-month').textContent = '+$' + fmt(monthly);
+      document.getElementById('sim-year').textContent = '+$' + fmt(annual);
+      document.getElementById('sim-net').textContent = '+$' + fmt(totalMarginMonth);
+      document.getElementById('sim-net-year').textContent = '+$' + fmt(totalMarginYear);
+    }
+  </script>
+</body>
+</html>
