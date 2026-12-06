@@ -1,5 +1,7 @@
 import CategorysDetailsTable from '@/components/monedex/categories/table-details'
 
+import type { JSX } from "react";
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export default async function CategoryExpensesPage(props: {

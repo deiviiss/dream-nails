@@ -3,6 +3,8 @@ import FilterMonth from '@/components/monedex/filter-month'
 import TotalCredit from '@/components/monedex/total-credit'
 import TotalAllExpenses from '@/components/monedex/total-general'
 
+import type { JSX } from "react";
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export default async function HomePage(props: { searchParams: SearchParams }): Promise<JSX.Element> {

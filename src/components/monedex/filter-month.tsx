@@ -1,6 +1,6 @@
 'use client'
 import { useSearchParams, usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, type JSX } from 'react';
 import { useDebouncedCallback } from 'use-debounce'
 
 const months = [

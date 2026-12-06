@@ -1,6 +1,8 @@
 import { fetchCreditExpenses } from '@/lib/data'
 import { formatCurrency } from '@/lib/helpers'
 
+import type { JSX } from "react";
+
 export default async function TotalCredit({
   month,
   year

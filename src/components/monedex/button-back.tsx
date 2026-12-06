@@ -1,8 +1,9 @@
-'use client'
-
+'use client';
 import { useRouter } from 'next/navigation'
 import { useFormStatus } from 'react-dom'
 import { Button } from '@/components/ui/button'
+
+import type { JSX } from "react";
 
 interface Props {
   name?: string

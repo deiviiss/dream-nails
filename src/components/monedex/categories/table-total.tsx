@@ -5,6 +5,8 @@ import { Spinner } from '@/components/ui/spinner'
 import { fetchTotalAmountByCategory } from '@/lib/data'
 import { formatCurrency } from '@/lib/helpers'
 
+import type { JSX } from "react";
+
 export default async function CategoriesTotalTable({
   month,
   year

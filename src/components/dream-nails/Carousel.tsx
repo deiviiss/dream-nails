@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type JSX } from 'react';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io'
 
 import SlideButtons from './SlidesButtons'

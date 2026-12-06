@@ -4,6 +4,8 @@ import { ButtonContactWhatsApp } from '@/components/dream-nails'
 import { Footer } from '@/components/dream-nails/Footer'
 import Navbar from '@/components/dream-nails/Navbar'
 
+import type { JSX } from "react";
+
 export const metadata: Metadata = {
   title: 'Salon Page'
 }

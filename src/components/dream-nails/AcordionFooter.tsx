@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, type JSX } from 'react';
 import { BsPlusLg } from 'react-icons/bs'
 
 interface ItemEnlace {

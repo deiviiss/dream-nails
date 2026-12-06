@@ -2,6 +2,8 @@ import Link from 'next/link'
 
 import AccordionFooter from './AcordionFooter'
 
+import type { JSX } from "react";
+
 const items = [
   {
     id: 1,

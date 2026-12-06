@@ -3,7 +3,7 @@
 import { CheckCircle2, Clock, Pencil, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, type JSX } from 'react';
 import toast from 'react-hot-toast'
 import { confirmExpectedIncome } from '@/actions/monedex/incomes/confirm-expected-income'
 import { deleteIncomeById } from '@/actions/monedex/incomes/delete-income-by-id'

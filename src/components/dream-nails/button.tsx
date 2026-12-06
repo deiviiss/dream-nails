@@ -1,5 +1,7 @@
 import clsx from 'clsx'
 
+import type { JSX } from "react";
+
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode
 }

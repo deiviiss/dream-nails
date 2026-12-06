@@ -1,8 +1,9 @@
-'use client'
-
+'use client';
 import { useFormStatus } from 'react-dom'
 import { CgSpinnerTwo } from 'react-icons/cg'
 import { Button } from '@/components/ui/button'
+
+import type { JSX } from "react";
 
 interface Props {
   name?: string

@@ -2,6 +2,8 @@ import { DeletePlace, UpdatePlace } from './place-buttons'
 import { getFilteredPlaces } from '@/actions/monedex/places/get-places'
 import { Spinner } from '@/components/ui/spinner'
 
+import type { JSX } from "react";
+
 export default async function PlaceTable({
   query,
   currentPage

@@ -3,6 +3,8 @@ import SelectableExpenseCards from '@/components/monedex/selectable-expense-card
 import { fetchFilteredExpenses } from '@/lib/data'
 import { formatDateToLocal, getDayName } from '@/lib/helpers'
 
+import type { JSX } from "react";
+
 export default async function ExpensesTable({
   query,
   currentPage,

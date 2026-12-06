@@ -1,5 +1,5 @@
 import { type Metadata } from 'next'
-import { Suspense } from 'react'
+import { Suspense, type JSX } from 'react';
 import { getTotalPlacesPages } from '@/actions/monedex/places/get-total-places-pages'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import Pagination from '@/components/monedex/pagination'

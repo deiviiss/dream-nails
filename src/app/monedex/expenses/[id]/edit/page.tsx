@@ -9,6 +9,8 @@ import {
   fetchPlaces
 } from '@/lib/data'
 
+import type { JSX } from "react";
+
 type Params = Promise<{ id: string }>
 
 export default async function Page(props: {

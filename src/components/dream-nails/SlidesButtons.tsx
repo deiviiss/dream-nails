@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 interface Slide {
   id: number
   url: string

@@ -12,6 +12,8 @@ import IncomesTable from '@/components/monedex/incomes/income-table'
 import Pagination from '@/components/monedex/pagination'
 import Search from '@/components/monedex/search'
 
+import type { JSX } from "react";
+
 export const metadata: Metadata = {
   title: 'Ingresos'
 }
