@@ -181,7 +181,7 @@ export const ThoughtForm = ({ thought, emotions }: ThoughtFormProps) => {
                           </div>
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent className='absolute z-10 w-full bg-white rounded-md border'>
+                      <SelectContent className='bg-white max-h-[min(24rem,var(--radix-select-content-available-height))]'>
                         <SelectGroup>
                           {emotions.map((emotion) => (
                             <SelectItem key={emotion.id} value={`${emotion.id}`}>
