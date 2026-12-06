@@ -1,6 +1,16 @@
 import { type Expense } from '@prisma/client'
 
+export interface BudgetAlertInfo {
+  categoryName: string
+  status: 'normal' | 'warning' | 'covered' | 'exceeded' | 'unbudgeted'
+  budgetAmount: number
+  paidAmount: number
+  spentPct: number
+  difference: number
+}
+
 export interface StateExpense {
+  ok?: boolean
   errors?: {
     name?: string[]
     amount?: string[]
@@ -11,6 +21,7 @@ export interface StateExpense {
     placeId?: string[]
   }
   message?: string | null
+  budgetAlert?: BudgetAlertInfo
 }
 
 export interface ExpenseWithCategory extends Expense {

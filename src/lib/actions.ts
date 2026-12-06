@@ -6,12 +6,13 @@ import { z } from 'zod'
 
 import { getUserSessionServer } from '@/actions'
 import { type StateCategory } from '@/interfaces/Category'
-import { type StateExpense } from '@/interfaces/Expense'
+import { type BudgetAlertInfo, type StateExpense } from '@/interfaces/Expense'
 import {
   type DatabaseErrorResponse,
   type SuccessResponse,
   type ValidationErrorResponse
 } from '@/interfaces/Responses'
+import { getBudgetCategoryStatus } from '@/lib/budget-status'
 import prisma from '@/lib/prisma'
 
 const formatWithRelation = (strRelations: FormDataEntryValue | null) => {
@@ -164,14 +165,72 @@ export async function createExpense(
         }
       }
     })
+
+    // Evaluate updated budget status for the expense's month and category
+    const expenseYear = expenseDate.getUTCFullYear()
+    const startOfMonth = new Date(Date.UTC(expenseYear, expenseMonth - 1, 1, 0, 0, 0, 0))
+    const startOfNextMonth = new Date(Date.UTC(expenseYear, expenseMonth, 1, 0, 0, 0, 0))
+    const numericCategoryId = Number(categoryId)
+
+    const budgetCategory = await prisma.budgetCategory.findFirst({
+      where: { expense_category_id: numericCategoryId },
+      include: { expense_category: { select: { name: true } } }
+    })
+
+    let budgetAlert: BudgetAlertInfo
+
+    if (!budgetCategory) {
+      const expenseCategory = await prisma.expenseCategory.findUnique({
+        where: { id: numericCategoryId },
+        select: { name: true }
+      })
+      budgetAlert = {
+        categoryName: expenseCategory?.name ?? 'Sin categoría',
+        status: 'unbudgeted',
+        budgetAmount: 0,
+        paidAmount: amount,
+        spentPct: 0,
+        difference: -amount
+      }
+    } else {
+      const monthExpensesAgg = await prisma.expense.aggregate({
+        where: {
+          expense_category_id: numericCategoryId,
+          expense_date: {
+            gte: startOfMonth,
+            lt: startOfNextMonth
+          }
+        },
+        _sum: { amount: true }
+      })
+
+      const paidAmount = monthExpensesAgg._sum.amount ?? 0
+      const statusResult = getBudgetCategoryStatus(budgetCategory.amount, paidAmount)
+
+      budgetAlert = {
+        categoryName: budgetCategory.name || budgetCategory.expense_category.name,
+        status: statusResult.status,
+        budgetAmount: budgetCategory.amount,
+        paidAmount,
+        spentPct: statusResult.spentPct,
+        difference: statusResult.difference
+      }
+    }
+
+    revalidatePath('/monedex/expenses')
+    revalidatePath('/monedex/budget')
+    revalidatePath('/monedex/dashboard')
+
+    return {
+      ok: true,
+      message: 'Gasto creado correctamente.',
+      budgetAlert
+    }
   } catch (error) {
     return {
       message: 'Database Error: Failed to create expense.'
     }
   }
-
-  revalidatePath('/monedex/expenses')
-  redirect('/monedex/expenses')
 }
 
 export async function deleteExpense(

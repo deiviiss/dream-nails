@@ -1,8 +1,11 @@
 import { BarChart3 } from 'lucide-react'
 import Link from 'next/link'
 import { getUserSessionServer } from '@/actions'
+import { getBudgetSummary } from '@/actions/monedex/budget/get-budget-summary'
+import { getUnbudgetedExpenses } from '@/actions/monedex/budget/get-unbudgeted-expenses'
 import { getAllWalletsSummary } from '@/actions/monedex/wallets/get-all-wallet-summary'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
+import { BudgetHealthWidget } from '@/components/monedex/dashboard/BudgetHealthWidget'
 import { MetricCard } from '@/components/monedex/wallets/MetricCard'
 import { PhysicalAmountModal } from '@/components/monedex/wallets/physical-amount-modal'
 
@@ -18,7 +21,13 @@ export default async function DashboardPage(props: { searchParams: SearchParams 
   const user = await getUserSessionServer()
   const isAdmin = user?.role === 'admin'
 
-  const { walletsSummary, globalSummary } = await getAllWalletsSummary({ month, year })
+  const [walletsResult, budgetResult, unbudgetedResult] = await Promise.all([
+    getAllWalletsSummary({ month, year }),
+    getBudgetSummary({ month, year }),
+    getUnbudgetedExpenses({ month, year })
+  ])
+
+  const { walletsSummary, globalSummary } = walletsResult
 
   if (!walletsSummary || !globalSummary) {
     return <div>Wallet not found</div>
@@ -56,6 +65,17 @@ export default async function DashboardPage(props: { searchParams: SearchParams 
           )}
         </div>
       </div>
+
+      {budgetResult.ok && budgetResult.budgetCategories && budgetResult.globalSummary && (
+        <BudgetHealthWidget
+          budgetCategories={budgetResult.budgetCategories}
+          totalBudget={budgetResult.globalSummary.totalBudget}
+          totalPaid={budgetResult.globalSummary.totalPaid}
+          totalPending={budgetResult.globalSummary.totalPending}
+          totalExceeded={budgetResult.globalSummary.totalExceeded}
+          totalUnbudgeted={unbudgetedResult.ok ? (unbudgetedResult.totalUnbudgeted ?? 0) : 0}
+        />
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
         <MetricCard
