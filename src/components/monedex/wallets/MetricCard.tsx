@@ -22,6 +22,8 @@ interface MetricCardProps {
   }
   type: WalletType | 'total'
   excludeFromBalance?: boolean // added prop
+  onClick?: () => void
+  isSelected?: boolean
 }
 
 const icons = {
@@ -38,14 +40,31 @@ const iconColors = {
   savings: 'bg-yellow-100 text-yellow-500'
 }
 
-export function MetricCard({ title, balance, type, physicalAmount, difference, differencePercentage, excludeFromBalance }: MetricCardProps) {
+export function MetricCard({
+  title,
+  balance,
+  type,
+  physicalAmount,
+  difference,
+  differencePercentage,
+  excludeFromBalance,
+  onClick,
+  isSelected = false
+}: MetricCardProps) {
   const [isHidden, setIsHidden] = useState(excludeFromBalance)
   const hiddenValue = '••••••'
   const Icon = icons[type]
   const isPositive = differencePercentage > 0
 
   return (
-    <Card className="border rounded-xl max-w-xl w-full">
+    <Card
+      onClick={onClick}
+      className={cn(
+        'border rounded-xl max-w-xl w-full transition-all',
+        onClick && 'cursor-pointer hover:border-monedex-tertiary/60 hover:shadow-md',
+        isSelected && 'ring-2 ring-monedex-tertiary border-monedex-tertiary shadow-md'
+      )}
+    >
       <CardContent className="p-4 min-h-[152px]">
         <div className="flex items-start gap-4">
           <div className={cn('p-2 rounded-lg', iconColors[type])}>
@@ -70,7 +89,8 @@ export function MetricCard({ title, balance, type, physicalAmount, difference, d
 
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation()
                       setIsHidden(!isHidden)
                     }}
                     className="text-muted-foreground hover:text-foreground"

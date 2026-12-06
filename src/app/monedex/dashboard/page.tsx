@@ -1,15 +1,17 @@
 import { BarChart3 } from 'lucide-react'
 import Link from 'next/link'
+import { type JSX } from 'react'
 import { getUserSessionServer } from '@/actions'
 import { getBudgetSummary } from '@/actions/monedex/budget/get-budget-summary'
 import { getUnbudgetedExpenses } from '@/actions/monedex/budget/get-unbudgeted-expenses'
+import { getMonthlyTransactions } from '@/actions/monedex/transactions/get-monthly-transactions'
 import { getAllWalletsSummary } from '@/actions/monedex/wallets/get-all-wallet-summary'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import { BudgetHealthWidget } from '@/components/monedex/dashboard/BudgetHealthWidget'
-import { MetricCard } from '@/components/monedex/wallets/MetricCard'
+import { DashboardClientContent } from '@/components/monedex/dashboard/DashboardClientContent'
+import FilterMonth from '@/components/monedex/filter-month'
 import { PhysicalAmountModal } from '@/components/monedex/wallets/physical-amount-modal'
-
-import type { JSX } from "react";
+import { Button } from '@/components/ui/button'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -23,10 +25,11 @@ export default async function DashboardPage(props: { searchParams: SearchParams 
   const user = await getUserSessionServer()
   const isAdmin = user?.role === 'admin'
 
-  const [walletsResult, budgetResult, unbudgetedResult] = await Promise.all([
+  const [walletsResult, budgetResult, unbudgetedResult, monthlyTransactions] = await Promise.all([
     getAllWalletsSummary({ month, year }),
     getBudgetSummary({ month, year }),
-    getUnbudgetedExpenses({ month, year })
+    getUnbudgetedExpenses({ month, year }),
+    getMonthlyTransactions({ month, year })
   ])
 
   const { walletsSummary, globalSummary } = walletsResult
@@ -50,15 +53,14 @@ export default async function DashboardPage(props: { searchParams: SearchParams 
   return (
     <section>
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <Breadcrumbs breadcrumbs={[{ label: 'Wallets', href: '/monedex/wallets', active: true }]} />
+        <Breadcrumbs breadcrumbs={[{ label: 'Balance General', href: '/monedex/dashboard', active: true }]} />
         <div className="flex items-center gap-2">
-          <Link
-            href="/monedex/analytics"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white text-slate-900 px-3 py-2 text-xs sm:text-sm font-medium shadow-sm hover:bg-slate-100 transition-colors"
-          >
-            <BarChart3 className="w-4 h-4 text-monedex-tertiary" />
-            <span>Analítica</span>
-          </Link>
+          <Button variant="outline" size="sm" className="gap-2" asChild>
+            <Link href="/monedex/analytics" aria-label="Analítica">
+              <BarChart3 className="w-4 h-4 text-monedex-tertiary" />
+              <span className="hidden sm:block">Analítica</span>
+            </Link>
+          </Button>
           {/* Physical Amount Modal Trigger - Admin only */}
           {isAdmin && (
             <div>
@@ -68,41 +70,27 @@ export default async function DashboardPage(props: { searchParams: SearchParams 
         </div>
       </div>
 
-      {budgetResult.ok && budgetResult.budgetCategories && budgetResult.globalSummary && (
-        <BudgetHealthWidget
-          budgetCategories={budgetResult.budgetCategories}
-          totalBudget={budgetResult.globalSummary.totalBudget}
-          totalPaid={budgetResult.globalSummary.totalPaid}
-          totalPending={budgetResult.globalSummary.totalPending}
-          totalExceeded={budgetResult.globalSummary.totalExceeded}
-          totalUnbudgeted={unbudgetedResult.ok ? (unbudgetedResult.totalUnbudgeted ?? 0) : 0}
-        />
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-        <MetricCard
-          title="Total"
-          balance={globalSummary.totalBalance}
-          change={globalSummary.change}
-          difference={globalSummary.difference}
-          differencePercentage={globalSummary.differencePercentage}
-          physicalAmount={globalSummary.physical}
-          type="total"
-        />
-        {walletsSummary.map(wallet => (
-          <MetricCard
-            key={wallet.id}
-            title={wallet.name}
-            balance={wallet.balance}
-            change={wallet.change}
-            difference={wallet.difference}
-            differencePercentage={wallet.differencePercentage}
-            physicalAmount={wallet.physical}
-            type={wallet.type}
-            excludeFromBalance={wallet.excludeFromBalance}
-          />
-        ))}
-      </div>
+      <DashboardClientContent
+        walletsSummary={walletsSummary}
+        globalSummary={globalSummary}
+        transactions={monthlyTransactions}
+        isAdmin={isAdmin}
+        periodHeader={(
+          <div className="mt-4 space-y-4">
+            <FilterMonth />
+            {budgetResult.ok && budgetResult.budgetCategories && budgetResult.globalSummary && (
+              <BudgetHealthWidget
+                budgetCategories={budgetResult.budgetCategories}
+                totalBudget={budgetResult.globalSummary.totalBudget}
+                totalPaid={budgetResult.globalSummary.totalPaid}
+                totalPending={budgetResult.globalSummary.totalPending}
+                totalExceeded={budgetResult.globalSummary.totalExceeded}
+                totalUnbudgeted={unbudgetedResult.ok ? (unbudgetedResult.totalUnbudgeted ?? 0) : 0}
+              />
+            )}
+          </div>
+        )}
+      />
     </section>
   )
 }
