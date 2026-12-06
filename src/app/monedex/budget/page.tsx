@@ -4,6 +4,7 @@ import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import SelectableBudgetCards from '@/components/monedex/budget/SelectableBudgetCards'
 import FilterMonth from '@/components/monedex/filter-month'
 import { Card, CardContent } from '@/components/ui/card'
+import { formatCurrency } from '@/lib/helpers'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -49,18 +50,18 @@ export default async function BudgetPage(props: {
               <RiMoneyDollarCircleLine className="w-4 h-4 shrink-0 text-emerald-600" />
             </div>
             <p className={`text-xl sm:text-2xl font-bold tabular-nums ${freeMoneyReal >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-              ${freeMoneyReal.toFixed(2)}
+              {formatCurrency(freeMoneyReal)}
             </p>
             {globalSummary.totalExpectedIncome > 0
               ? (
                 <div className={`mt-1 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums ${projectedClose >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
-                  <span>Cierre proyectado: ${projectedClose.toFixed(2)}</span>
-                  <span className="font-normal opacity-80">(+${globalSummary.totalExpectedIncome.toFixed(2)})</span>
+                  <span>Cierre proyectado: {formatCurrency(projectedClose)}</span>
+                  <span className="font-normal opacity-80">(+{formatCurrency(globalSummary.totalExpectedIncome)})</span>
                 </div>
                 )
               : (
                 <p className="text-xs text-muted-foreground truncate">
-                  Balance Total: ${globalSummary.balanceTotal.toFixed(2)}
+                  Balance Total: {formatCurrency(globalSummary.balanceTotal)}
                 </p>
                 )}
           </CardContent>
@@ -73,7 +74,7 @@ export default async function BudgetPage(props: {
               <RiWalletLine className="w-4 h-4 shrink-0 text-muted-foreground" />
             </div>
             <p className="text-xl sm:text-2xl font-bold tabular-nums">
-              ${globalSummary.totalBudget.toFixed(2)}
+              {formatCurrency(globalSummary.totalBudget)}
             </p>
             <p className="text-xs text-muted-foreground truncate">
               Suma de {budgetCategories.length} categorías
@@ -90,11 +91,11 @@ export default async function BudgetPage(props: {
               />
             </div>
             <p className={`text-xl sm:text-2xl font-bold tabular-nums ${globalSummary.totalExceeded > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-              ${globalSummary.totalPaid.toFixed(2)}
+              {formatCurrency(globalSummary.totalPaid)}
             </p>
             <p className={`text-xs truncate ${globalSummary.totalExceeded > 0 ? 'text-rose-600 font-medium' : 'text-muted-foreground'}`}>
               {globalSummary.totalExceeded > 0
-                ? `Incluye +$${globalSummary.totalExceeded.toFixed(2)} excedidos`
+                ? `Incluye +${formatCurrency(globalSummary.totalExceeded)} excedidos`
                 : 'Gastos del mes'}
             </p>
           </CardContent>
@@ -107,7 +108,7 @@ export default async function BudgetPage(props: {
               <RiTimeLine className="w-4 h-4 shrink-0 text-orange-600" />
             </div>
             <p className="text-xl sm:text-2xl font-bold tabular-nums text-orange-600">
-              ${globalSummary.totalPending.toFixed(2)}
+              {formatCurrency(globalSummary.totalPending)}
             </p>
             <p className="text-xs text-muted-foreground truncate">
               Por gastar en categorías en meta
