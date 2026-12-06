@@ -1,15 +1,18 @@
 import { type NextPage } from 'next'
 
 import { redirect } from 'next/navigation'
+import { getBudgetSummary } from '@/actions/monedex/budget/get-budget-summary'
 import { getWalletsForForm } from '@/actions/monedex/wallets/get-wallets-for-form'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import Form from '@/components/monedex/expenses/create-form'
 import { fetchCategoriesToForm } from '@/lib/data'
 
 const Page: NextPage = async () => {
-  const [categories, walletsResult] = await Promise.all([
+  const now = new Date()
+  const [categories, walletsResult, budgetResult] = await Promise.all([
     fetchCategoriesToForm(),
-    getWalletsForForm()
+    getWalletsForForm(),
+    getBudgetSummary({ month: now.getMonth() + 1, year: now.getFullYear() })
   ])
 
   if (categories.length === 0) {
@@ -22,6 +25,12 @@ const Page: NextPage = async () => {
   }
 
   const wallets = walletsResult.wallets
+  const budgetCategories = (budgetResult.budgetCategories ?? []).map((bc) => ({
+    expenseCategoryId: bc.expenseCategoryId,
+    name: bc.name,
+    budgetAmount: bc.budgetAmount,
+    paidAmount: bc.paidAmount
+  }))
 
   return (
     <main>
@@ -35,7 +44,7 @@ const Page: NextPage = async () => {
           }
         ]}
       />
-      <Form categories={categories} wallets={wallets} />
+      <Form categories={categories} wallets={wallets} budgetCategories={budgetCategories} />
     </main>
   )
 }
