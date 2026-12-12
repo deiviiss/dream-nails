@@ -88,9 +88,22 @@ export function DailyTimelineSection({
   const [typeFilter, setTypeFilter] = useState<TransactionFilterType>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [visibleDaysCount, setVisibleDaysCount] = useState(INITIAL_DAYS_COUNT)
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set())
   const [txToDelete, setTxToDelete] = useState<UnifiedTransaction | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
+
+  const toggleSelection = (key: string): void => {
+    setSelectedKeys((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) {
+        next.delete(key)
+      } else {
+        next.add(key)
+      }
+      return next
+    })
+  }
 
   const walletAndSearchFiltered = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase()
@@ -131,7 +144,32 @@ export function DailyTimelineSection({
 
   useEffect(() => {
     setVisibleDaysCount(INITIAL_DAYS_COUNT)
+    setSelectedKeys(new Set())
   }, [selectedWalletId, typeFilter, searchQuery, transactions])
+
+  const selectedSummary = useMemo(() => {
+    let count = 0
+    let incomeTotal = 0
+    let expenseTotal = 0
+
+    for (const tx of visibleTransactions) {
+      const key = `${tx.type}-${tx.id}`
+      if (!selectedKeys.has(key)) continue
+      count += 1
+      if (tx.type === 'INCOME') {
+        incomeTotal += tx.amount
+      } else {
+        expenseTotal += tx.amount
+      }
+    }
+
+    return {
+      count,
+      incomeTotal,
+      expenseTotal,
+      netTotal: incomeTotal - expenseTotal
+    }
+  }, [visibleTransactions, selectedKeys])
 
   const visibleDayGroups = useMemo(
     () => dayGroups.slice(0, visibleDaysCount),
@@ -350,14 +388,30 @@ export function DailyTimelineSection({
                   <div className="divide-y">
                     {group.items.map((tx) => {
                       const isIncome = tx.type === 'INCOME'
+                      const txKey = `${tx.type}-${tx.id}`
+                      const isSelected = selectedKeys.has(txKey)
                       const editHref = isIncome
                         ? `/monedex/incomes/${tx.id}`
                         : `/monedex/expenses/${tx.id}/edit`
 
                       return (
                         <div
-                          key={`${tx.type}-${tx.id}`}
-                          className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50/70 transition-colors"
+                          key={txKey}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => { toggleSelection(txKey) }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              toggleSelection(txKey)
+                            }
+                          }}
+                          className={cn(
+                            'flex items-center justify-between gap-3 px-4 py-3 transition-colors cursor-pointer select-none',
+                            isSelected
+                              ? 'bg-blue-50 border-l-4 border-l-blue-500 pl-3'
+                              : 'hover:bg-slate-50/70'
+                          )}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div
@@ -377,12 +431,14 @@ export function DailyTimelineSection({
                               </p>
                               <p className="text-xs text-muted-foreground truncate">
                                 {tx.category.name} · {tx.wallet.name}
-                                {tx.placeName ? ` · ${tx.placeName}` : ''}
                               </p>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div
+                            className="flex items-center gap-2 shrink-0"
+                            onClick={(e) => { e.stopPropagation() }}
+                          >
                             <span
                               className={cn(
                                 'text-sm font-semibold tabular-nums',
@@ -450,6 +506,45 @@ export function DailyTimelineSection({
               )}
           </div>
           )}
+
+      {/* Floating Selection Summary Bar */}
+      {selectedSummary.count > 0 && (
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:min-w-[300px] z-30 rounded-md bg-blue-50 p-4 border border-blue-200 shadow-lg">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-blue-900">
+                {selectedSummary.count}{' '}
+                {selectedSummary.count === 1
+                  ? 'movimiento seleccionado'
+                  : 'movimientos seleccionados'}
+              </p>
+              <p
+                className={cn(
+                  'text-lg font-bold tabular-nums',
+                  selectedSummary.netTotal >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                )}
+              >
+                {selectedSummary.netTotal >= 0 ? '+' : '-'}
+                {formatCurrency(Math.abs(selectedSummary.netTotal))}
+              </p>
+              {selectedSummary.incomeTotal > 0 && selectedSummary.expenseTotal > 0 && (
+                <p className="text-xs text-blue-800 tabular-nums mt-0.5">
+                  <span className="text-emerald-700">+{formatCurrency(selectedSummary.incomeTotal)}</span>
+                  {' · '}
+                  <span className="text-rose-700">-{formatCurrency(selectedSummary.expenseTotal)}</span>
+                </p>
+              )}
+            </div>
+            <Button
+              variant="link"
+              onClick={() => { setSelectedKeys(new Set()) }}
+              className="text-xs text-blue-600 hover:text-blue-800 underline shrink-0 px-0"
+            >
+              Limpiar selección
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={txToDelete !== null} onOpenChange={(open) => { if (!open) setTxToDelete(null) }}>

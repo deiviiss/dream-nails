@@ -53,7 +53,10 @@ export default async function DashboardPage(props: { searchParams: SearchParams 
   return (
     <section>
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <Breadcrumbs breadcrumbs={[{ label: 'Balance General', href: '/monedex/dashboard', active: true }]} />
+        <Breadcrumbs
+          breadcrumbs={[{ label: 'Balance General', href: '/monedex/dashboard', active: true }]}
+          className="mb-0"
+        />
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" className="gap-2" asChild>
             <Link href="/monedex/analytics" aria-label="Analítica">

@@ -1,9 +1,9 @@
-import { DeleteIncome, UpdateIncome } from './income-buttons'
+import { type JSX } from 'react'
+import { DeleteIncome } from './income-buttons'
+import SelectableIncomeCards from './selectable-income-cards'
 import { fetchFilteredIncomes } from '@/actions/monedex/incomes/fetch-filtered-incomes'
 import { Spinner } from '@/components/ui/spinner'
-import { formatDateToLocal, getDayName, formatMethod, formatCurrency } from '@/lib/helpers'
-
-import type { JSX } from "react";
+import { formatDateToLocal, getDayName } from '@/lib/helpers'
 
 export default async function IncomesTable({
   query,
@@ -35,54 +35,18 @@ export default async function IncomesTable({
           <div className='inline-block min-w-full align-middle'>
             <div className='overflow-hidden rounded-md bg-gray-50 p-2 md:pt-0'>
               <div className='md:hidden'>
-                {incomes?.map((income) => (
-                  <div
-                    key={income.id}
-                    className='mb-2 w-full rounded-md bg-monedex-light p-4'
-                  >
-                    {/* title card */}
-                    <div className='flex items-center justify-between border-b pb-4'>
-                      <div>
-                        <h1>{income.name}</h1>
-                        <h2 className='text-sm text-monedex-muted'>
-                          {formatCurrency(income.amount)}
-                        </h2>
-                      </div>
-
-                      {/*  buttons delete - update */}
-                      <div className='flex justify-end gap-2'>
-                        <UpdateIncome id={income.id} />
-                        {isAdmin && <DeleteIncome id={income.id} />}
-                      </div>
-                    </div>
-                    {/* body card */}
-                    <div className='grid grid-cols-2 col-span-2 gap-2 border-b py-5'>
-
-                      <div className='flex w-1/2 flex-col'>
-                        <p className='text-xs'>Fecha</p>
-                        <p className='font-medium'>
-                          {income.income_date.toISOString().split('T')[0]}
-                          <span className='block text-xs text-monedex-muted'>{getDayName(income.income_date.toISOString())}</span>
-                        </p>
-                      </div>
-
-                      <div className='flex w-1/2 flex-col'>
-                        <p className='text-xs'>Categoría</p>
-                        <p className='font-medium'>{income.income_category.name}</p>
-                      </div>
-
-                      <div className='flex w-1/2 flex-col'>
-                        <p className='text-xs'>Método</p>
-                        <p className='font-medium'>
-                          {formatMethod(income.method)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className='py-2'>Creado por {income.user.name}</div>
-
-                  </div>
-                ))}
+                <SelectableIncomeCards
+                  incomes={incomes.map((income) => ({
+                    id: income.id,
+                    name: income.name,
+                    amount: income.amount,
+                    method: income.method,
+                    incomeDateIso: income.income_date.toISOString(),
+                    categoryName: income.income_category.name,
+                    userName: income.user.name
+                  }))}
+                  isAdmin={isAdmin}
+                />
               </div>
               <table className='hidden min-w-full rounded-md text-gray-900 md:table'>
                 <thead className='rounded-md bg-gray-50 text-left text-sm font-normal'>

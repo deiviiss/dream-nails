@@ -1,4 +1,6 @@
 import { type NextPage } from 'next'
+import { redirect } from 'next/navigation'
+import { getUserSessionServer } from '@/actions'
 import { ContactSection } from '@/components/dream-nails/landing-page/ContactSection'
 import { CoursesSection } from '@/components/dream-nails/landing-page/CoursesSection'
 import { FacilitiesSection } from '@/components/dream-nails/landing-page/FacilitiesSection'
@@ -11,6 +13,12 @@ import { WelcomeSection } from '@/components/dream-nails/landing-page/WelcomeSec
 import { WorkshopsSection } from '@/components/dream-nails/landing-page/WorkshopsSection'
 
 const HomePage: NextPage = async () => {
+  const user = await getUserSessionServer()
+
+  if (user && (user.role === 'admin' || user.role === 'stylist')) {
+    redirect('/monedex/dashboard')
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
