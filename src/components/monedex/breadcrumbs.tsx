@@ -1,9 +1,8 @@
 import { clsx } from 'clsx'
 import Link from 'next/link'
+import { type JSX } from 'react'
 
 import { arapey } from '@/config/fonts'
-
-import type { JSX } from "react";
 
 interface Breadcrumb {
   label: string
@@ -12,12 +11,14 @@ interface Breadcrumb {
 }
 
 export default function Breadcrumbs({
-  breadcrumbs
+  breadcrumbs,
+  className = 'mb-4'
 }: {
   breadcrumbs: Breadcrumb[]
+  className?: string
 }): JSX.Element {
   return (
-    <nav aria-label='Breadcrumb' className='mb-4 block'>
+    <nav aria-label='Breadcrumb' className={clsx('block', className)}>
       <ol className={clsx(arapey.className, 'flex text-xl md:text-2xl')}>
         {breadcrumbs.map((breadcrumb, index) => (
           <li
