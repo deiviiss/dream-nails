@@ -1,33 +1,94 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useEffect, useState, type JSX } from 'react'
+import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { z } from 'zod'
 import { createUpdateBudgetCategory } from '@/actions/monedex/budget/create-update-budget-category'
 import { getExpenseCategories } from '@/actions/monedex/budget/get-expense-categories'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage
+} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 
-interface BudgetCategoryFormProps {
-  onSuccess?: () => void
+const budgetCategorySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, { message: 'El nombre debe tener al menos 2 caracteres.' })
+    .max(100, { message: 'El nombre debe tener máximo 100 caracteres.' }),
+  expense_category_id: z
+    .string()
+    .min(1, { message: 'Selecciona una categoría de gasto.' }),
+  amount: z.coerce
+    .number({
+      required_error: 'El monto asignado es requerido.',
+      invalid_type_error: 'Ingresa un monto numérico válido.'
+    })
+    .gt(0, { message: 'El monto debe ser mayor a $0.' })
+})
+
+type BudgetCategoryFormValues = z.infer<typeof budgetCategorySchema>
+
+export interface BudgetCategoryInitialData {
+  id: number
+  name: string
+  amount: number
+  expense_category_id: number
 }
 
-export function BudgetCategoryForm({ onSuccess }: BudgetCategoryFormProps) {
+interface BudgetCategoryFormProps {
+  initialData?: BudgetCategoryInitialData | null
+  onSuccess?: () => void
+  onCancel?: () => void
+}
+
+export function BudgetCategoryForm({
+  initialData,
+  onSuccess,
+  onCancel
+}: BudgetCategoryFormProps): JSX.Element {
   const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [expenseCategories, setExpenseCategories] = useState<Array<{ id: number, name: string, description: string | null }>>([])
-  const [formData, setFormData] = useState({
-    name: '',
-    amount: '',
-    expense_category_id: ''
+  const isEditing = Boolean(initialData)
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true)
+  const [expenseCategories, setExpenseCategories] = useState<
+  Array<{ id: number, name: string, description: string | null }>
+  >([])
+
+  const form = useForm<BudgetCategoryFormValues>({
+    resolver: zodResolver(budgetCategorySchema),
+    defaultValues: {
+      name: initialData?.name ?? '',
+      expense_category_id: initialData ? String(initialData.expense_category_id) : '',
+      amount: initialData?.amount ?? 0
+    }
   })
 
-  // Load expense categories on component mount
   useEffect(() => {
-    const loadExpenseCategories = async () => {
+    form.reset({
+      name: initialData?.name ?? '',
+      expense_category_id: initialData ? String(initialData.expense_category_id) : '',
+      amount: initialData?.amount ?? 0
+    })
+  }, [initialData, form])
+
+  useEffect(() => {
+    const loadExpenseCategories = async (): Promise<void> => {
       try {
         const result = await getExpenseCategories()
         if (result.ok && result.expenseCategories) {
@@ -36,114 +97,155 @@ export function BudgetCategoryForm({ onSuccess }: BudgetCategoryFormProps) {
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error loading expense categories:', error)
+      } finally {
+        setIsLoadingCategories(false)
       }
     }
-    loadExpenseCategories()
+    void loadExpenseCategories()
   }, [])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!formData.name.trim() || !formData.amount || !formData.expense_category_id) {
-      toast.error('Por favor complete todos los campos')
-      return
-    }
-
-    setIsSubmitting(true)
-
+  const onSubmit = async (values: BudgetCategoryFormValues): Promise<void> => {
     try {
       const result = await createUpdateBudgetCategory({
-        name: formData.name.trim(),
-        amount: parseFloat(formData.amount),
-        expense_category_id: parseInt(formData.expense_category_id)
+        id: initialData?.id,
+        name: values.name.trim(),
+        amount: values.amount,
+        expense_category_id: Number(values.expense_category_id)
       })
 
       if (result.ok) {
-        toast.success('Categoría de presupuesto creada correctamente')
-        setFormData({ name: '', amount: '', expense_category_id: '' })
-        router.refresh() // Refresh the page data
+        toast.success(
+          isEditing
+            ? 'Presupuesto actualizado correctamente'
+            : 'Presupuesto creado correctamente'
+        )
+        if (!isEditing) {
+          form.reset({ name: '', expense_category_id: '', amount: 0 })
+        }
+        router.refresh()
         onSuccess?.()
       } else {
-        toast.error(result.message || 'Error al crear la categoría')
+        toast.error(result.message || 'Error al guardar el presupuesto')
       }
-    } catch (error) {
-      toast.error('Error inesperado al crear la categoría')
-    } finally {
-      setIsSubmitting(false)
+    } catch {
+      toast.error('Error inesperado al guardar el presupuesto')
     }
   }
 
-  const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }))
-  }
+  const isSubmitting = form.formState.isSubmitting
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="text-monedex-primary">Nueva Categoría de Presupuesto</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="name">Nombre de la categoría</Label>
-            <Input
-              id="name"
-              type="text"
-              placeholder="Ej: Despensa, Transporte"
-              value={formData.name}
-              onChange={(e) => { handleChange('name', e.target.value) }}
-              disabled={isSubmitting}
-              className="mt-1"
-            />
-          </div>
+    <Form {...form}>
+      <form
+        onSubmit={(e) => { void form.handleSubmit(onSubmit)(e) }}
+        className="space-y-4"
+      >
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-700">Nombre del presupuesto</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="Ej: Despensa, Transporte"
+                  autoComplete="off"
+                  disabled={isSubmitting}
+                  className="h-10 rounded-xl"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <div>
-            <Label htmlFor="expense_category">Categoría de gasto</Label>
-            <Select
-              value={formData.expense_category_id}
-              onValueChange={(value) => { handleChange('expense_category_id', value) }}
+        <FormField
+          control={form.control}
+          name="expense_category_id"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-700">Categoría de gasto</FormLabel>
+              <Select
+                value={field.value}
+                onValueChange={field.onChange}
+                disabled={isSubmitting || isLoadingCategories}
+              >
+                <FormControl>
+                  <SelectTrigger className="h-10 rounded-xl">
+                    <SelectValue
+                      placeholder={
+                        isLoadingCategories
+                          ? 'Cargando categorías...'
+                          : 'Selecciona una categoría de gasto'
+                      }
+                    />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent className="rounded-xl">
+                  {expenseCategories.map((category) => (
+                    <SelectItem key={category.id} value={String(category.id)}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="amount"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-slate-700">Monto asignado</FormLabel>
+              <FormControl>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                    $
+                  </span>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    disabled={isSubmitting}
+                    className="h-10 rounded-xl pl-7 tabular-nums"
+                    {...field}
+                  />
+                </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3 border-t border-slate-100">
+          {onCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
               disabled={isSubmitting}
+              className="h-10 rounded-xl sm:px-5"
             >
-              <SelectTrigger className="mt-1">
-                <SelectValue placeholder="Selecciona una categoría de gasto" />
-              </SelectTrigger>
-              <SelectContent>
-                {expenseCategories.map((category) => (
-                  <SelectItem key={category.id} value={category.id.toString()}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="amount">Monto asignado ($)</Label>
-            <Input
-              id="amount"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0.00"
-              value={formData.amount}
-              onChange={(e) => { handleChange('amount', e.target.value) }}
-              disabled={isSubmitting}
-              className="mt-1"
-            />
-          </div>
-
+              Cancelar
+            </Button>
+          )}
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-monedex-tertiary hover:bg-monedex-tertiary/90 text-monedex-light"
+            className="h-10 rounded-xl sm:px-6 bg-monedex-tertiary hover:bg-monedex-tertiary/90 text-monedex-light"
           >
-            {isSubmitting ? 'Creando...' : 'Crear Categoría'}
+            {isSubmitting
+              ? (isEditing ? 'Guardando...' : 'Creando...')
+              : (isEditing ? 'Guardar cambios' : 'Crear presupuesto')}
           </Button>
-        </form>
-      </CardContent>
-    </Card>
+        </div>
+      </form>
+    </Form>
   )
 }

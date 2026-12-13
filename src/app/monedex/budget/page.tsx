@@ -142,6 +142,8 @@ export default async function BudgetPage(props: {
                 field="budgetAmount"
                 daysRemaining={daysRemaining}
                 monthProgressPct={monthProgressPct}
+                month={month}
+                year={year}
               />
             </div>)}
       </div>

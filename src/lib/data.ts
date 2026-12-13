@@ -354,21 +354,26 @@ export async function fetchExpenseByCategory(id: number, month: number, year?: n
     const currentMonth = month || new Date().getMonth() + 1
     const currentYear = year || new Date().getFullYear()
 
-    const startDate = new Date(currentYear, currentMonth - 1, 1) // First day of the month
-    const endDate = new Date(currentYear, currentMonth, 0) // Last day of the month
+    const startDate = new Date(Date.UTC(currentYear, currentMonth - 1, 1, 0, 0, 0, 0))
+    const endDate = new Date(Date.UTC(currentYear, currentMonth, 0, 23, 59, 59, 999))
 
     const expensesByCategory = await prisma.expense.findMany({
       where: {
         expense_category_id: id,
-        expense_month: month,
-        expense_date: { gte: startDate, lt: endDate }
+        expense_month: currentMonth,
+        expense_date: { gte: startDate, lte: endDate }
       },
       select: {
         id: true,
         name: true,
         amount: true,
         expense_date: true,
-        method: true
+        method: true,
+        wallet: {
+          select: {
+            name: true
+          }
+        }
       },
       orderBy: [
         { expense_date: 'desc' },

@@ -10,6 +10,7 @@ import { FaMoneyBillWaveAlt } from 'react-icons/fa'
 import { IoHomeOutline } from 'react-icons/io5'
 import { TbCurrencyDollar, TbWallet } from 'react-icons/tb'
 import { FloatingMenuButton } from '@/components/monedex/button-floating-menu'
+import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 const primaryLinks = [
@@ -70,7 +71,8 @@ export default function NavLinks() {
 
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <button
+          <Button
+            variant="ghost"
             className={clsx(
               'flex w-full h-[52px] grow items-center justify-center gap-3 rounded-lg p-3 text-sm md:text-base font-medium transition-all duration-200 md:flex-none md:justify-start md:px-4 order-5 md:order-none',
               'text-monedex-light/80 hover:text-monedex-light hover:bg-monedex-foreground/50',
@@ -81,7 +83,7 @@ export default function NavLinks() {
           >
             <MoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
             <p className="hidden md:block">Más</p>
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
