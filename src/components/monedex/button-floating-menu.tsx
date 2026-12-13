@@ -18,8 +18,7 @@ const menuItems = [
   { label: 'Crear ingreso', path: '/monedex/incomes/create' },
   { label: 'Crear presupuesto', path: '/monedex/budget', action: 'modal-budget' },
   { label: 'Crear transferencia', path: '/monedex/transfers', action: 'modal-transfer' },
-  { label: 'Crear categoría', path: '/monedex/categories/create' },
-  { label: 'Crear lugar', path: '/monedex/places/create' }
+  { label: 'Crear categoría', path: '/monedex/categories/create' }
 ]
 
 export function FloatingMenuButton({
@@ -72,7 +71,12 @@ export function FloatingMenuButton({
           <Plus className="h-6 w-6" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className='mr-2'>
+      <DropdownMenuContent
+        align={variant === 'bottom-nav' ? 'center' : 'end'}
+        side={variant === 'bottom-nav' ? 'top' : undefined}
+        sideOffset={variant === 'bottom-nav' ? 12 : undefined}
+        className={variant === 'bottom-nav' ? undefined : 'mr-2'}
+      >
         {menuItems.map((item) => (
           <DropdownMenuItem
             key={item.path}
