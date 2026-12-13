@@ -22,6 +22,7 @@ interface BudgetCategoryItem {
   difference: number
   differencePercentage: number
   expenseCategoryId: number
+  expenseCategoryName?: string
 }
 
 type BudgetSortKey = 'over-first' | 'ok-first' | 'budget-desc' | 'paid-desc' | 'name-asc'
@@ -206,6 +207,11 @@ export default function SelectableBudgetCards({
                       : (
                         <>
                           <p className="font-semibold text-sm truncate">{cat.name}</p>
+                          {cat.expenseCategoryName && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {cat.expenseCategoryName}
+                            </p>
+                          )}
                           {daysRemaining > 0 && cat.difference > 0 && (
                             <p className="text-xs text-muted-foreground">
                               Quedan {formatMXN(dailyAllowance)}/día ({daysRemaining} d)
@@ -354,6 +360,11 @@ export default function SelectableBudgetCards({
                           />
                           )
                         : cat.name}
+                      {cat.expenseCategoryName && (
+                        <p className="text-xs font-normal text-muted-foreground truncate">
+                          {cat.expenseCategoryName}
+                        </p>
+                      )}
                     </td>
                     <td className="py-2 text-right tabular-nums">
                       {isEditing
