@@ -3,9 +3,7 @@ import { redirect } from 'next/navigation'
 import type { JSX } from 'react'
 import { FaArrowUp } from 'react-icons/fa'
 import { getUserSessionServer } from '@/actions'
-import { FloatingMenuButton } from '@/components/monedex/button-floating-menu'
 import { ButtonScrollTop } from '@/components/monedex/button-scroll-top'
-import { Footer } from '@/components/monedex/footer'
 import SideNav from '@/components/monedex/sidenav'
 
 export const metadata: Metadata = {
@@ -32,27 +30,24 @@ export default async function RootLayout({
 
   return (
     <>
-      <main className="flex flex-col md:flex-row md:overflow-hidden bg-monedex-primary  text-monedex-primary h-full">
+      <main className="flex flex-col md:flex-row md:overflow-hidden bg-monedex-primary text-monedex-primary min-h-screen">
 
         <div className="w-full flex-none md:w-64">
           <SideNav />
         </div>
 
-        <div className="w-full max-w-7xl mx-auto px-3 pb-10 md:overflow-y-auto md:p-12">
+        <div className="w-full flex-1 max-w-7xl mx-auto px-3 pt-4 pb-28 md:overflow-y-auto md:p-12">
           {children}
         </div>
 
-        <div className="fixed bottom-4 right-4 md:hidden z-20 flex flex-col items-end space-y-4">
-          <ButtonScrollTop className='h-14 w-14 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg hover:bg-monedex-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 print:hidden'
-            icon={<FaArrowUp className="w-4" />}
+        <div className="fixed bottom-20 right-3 md:hidden z-20">
+          <ButtonScrollTop
+            className="h-10 w-10 rounded-full bg-monedex-tertiary/90 text-monedex-light shadow-md hover:bg-monedex-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 print:hidden"
+            icon={<FaArrowUp className="w-3.5 h-3.5" />}
           />
-
-          <FloatingMenuButton />
-
         </div>
 
       </main>
-      <Footer />
 
     </>
   )

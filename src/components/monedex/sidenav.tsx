@@ -14,9 +14,9 @@ export default function SideNav() {
         </div>
       </Link>
 
-      <div className="flex h-full flex-col px-3 py-3 md:px-3">
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/10 bg-monedex-primary/95 backdrop-blur px-2 py-1.5 md:static md:h-full md:flex md:flex-col md:border-t-0 md:bg-transparent md:backdrop-blur-none md:px-3 md:py-3">
 
-        <div className="grid grid-cols-5 gap-1 md:grid-cols-1 md:gap-3">
+        <div className="grid grid-cols-5 items-center gap-1 md:grid-cols-1 md:gap-3">
           <NavLinks />
         </div>
       </div>

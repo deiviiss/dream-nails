@@ -29,7 +29,7 @@ export default function SelectableExpenseCards({ expenses, isAdmin }: { expenses
     <div className="relative h-full overflow-y-auto">
       {/* Selection summary */}
       {totalSelected > 0 && (
-        <div className="fixed bottom-0 z-10 mb-4 rounded-md bg-blue-50 p-4 border border-blue-200 shadow-md ">
+        <div className="fixed bottom-20 md:bottom-0 z-10 mb-4 rounded-md bg-blue-50 p-4 border border-blue-200 shadow-md ">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-sm font-medium text-blue-900">

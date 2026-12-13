@@ -22,7 +22,11 @@ const menuItems = [
   { label: 'Crear lugar', path: '/monedex/places/create' }
 ]
 
-export function FloatingMenuButton() {
+export function FloatingMenuButton({
+  variant = 'fab'
+}: {
+  variant?: 'fab' | 'bottom-nav'
+} = {}) {
   const router = useRouter()
   const pathname = usePathname()
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false)
@@ -33,6 +37,7 @@ export function FloatingMenuButton() {
   const pathParts = pathname.split('/')
 
   const isHidden =
+    variant === 'fab' &&
     pathParts[1] === 'monedex' &&
     models.includes(pathParts[2]) &&
     pathParts.length > 3
@@ -52,12 +57,16 @@ export function FloatingMenuButton() {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="default"
           size="icon"
-          className="h-14 w-14 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg hover:bg-monedex-secondary focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0 outline-none"
+          className={
+            variant === 'bottom-nav'
+              ? 'h-12 w-12 -mt-4 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg ring-4 ring-monedex-primary hover:bg-monedex-secondary focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0 outline-none'
+              : 'h-14 w-14 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg hover:bg-monedex-secondary focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0 outline-none'
+          }
           aria-label="Abrir menú de creación"
         >
           <Plus className="h-6 w-6" />

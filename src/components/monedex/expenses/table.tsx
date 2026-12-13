@@ -1,26 +1,27 @@
+import type { JSX } from 'react'
 import { DeleteExpense } from './buttons'
 import SelectableExpenseCards from '@/components/monedex/selectable-expense-cards'
 import { fetchFilteredExpenses } from '@/lib/data'
 import { formatDateToLocal, getDayName } from '@/lib/helpers'
-
-import type { JSX } from "react";
 
 export default async function ExpensesTable({
   query,
   currentPage,
   month,
   year,
-  isAdmin
+  isAdmin,
+  allHistory = false
 }: {
   query: string
   month: number
   year?: number
   currentPage: number
   isAdmin?: boolean
+  allHistory?: boolean
 }): Promise<JSX.Element> {
   const currentYear = year || new Date().getFullYear()
 
-  const expenses = await fetchFilteredExpenses(query, currentPage, month, currentYear)
+  const expenses = await fetchFilteredExpenses(query, currentPage, month, currentYear, allHistory)
 
   if (expenses.length === 0) {
     return (
