@@ -63,7 +63,7 @@ export function FloatingMenuButton({
           size="icon"
           className={
             variant === 'bottom-nav'
-              ? 'h-12 w-12 -mt-4 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg ring-4 ring-monedex-primary hover:bg-monedex-secondary focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0 outline-none'
+              ? 'h-12 w-12 -mt-8 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg ring-4 ring-monedex-primary hover:bg-monedex-secondary focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0 outline-none'
               : 'h-14 w-14 rounded-full bg-monedex-tertiary text-monedex-light shadow-lg hover:bg-monedex-secondary focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0 outline-none'
           }
           aria-label="Abrir menú de creación"
