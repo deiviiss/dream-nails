@@ -83,7 +83,12 @@ export default function NavLinks() {
             <p className="hidden md:block">Más</p>
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-48">
+        <DropdownMenuContent
+          align="end"
+          sideOffset={12}
+          collisionPadding={12}
+          className="w-48"
+        >
           <DropdownMenuItem asChild className="md:hidden">
             <Link
               href="/monedex/expenses"
