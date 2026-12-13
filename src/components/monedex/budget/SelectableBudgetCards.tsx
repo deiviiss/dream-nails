@@ -220,7 +220,14 @@ export default function SelectableBudgetCards({
           )}
           {filteredCategories.map((cat) => {
             const status = getStatus(cat)
-            const diffDisplay = cat.paidAmount - cat.budgetAmount
+            const isOver = cat.difference < 0
+            const rawPct = cat.budgetAmount > 0 ? Math.round((cat.paidAmount / cat.budgetAmount) * 100) : 0
+            const barPct = Math.min(rawPct, 100)
+            const barColor = isOver
+              ? 'bg-rose-500'
+              : status.key === 'fast'
+                ? 'bg-amber-500'
+                : 'bg-emerald-500'
             const dailyAllowance = daysRemaining > 0 && cat.difference > 0 ? cat.difference / daysRemaining : 0
             const selected = isSelected(cat.id)
 
@@ -229,21 +236,16 @@ export default function SelectableBudgetCards({
                 key={`${cat.id}-mobile`}
                 onClick={() => { toggle(cat.id) }}
                 className={cn(
-                  'rounded-lg border p-3 space-y-2 cursor-pointer transition-colors',
+                  'rounded-xl border border-slate-200 bg-white p-4 space-y-3 cursor-pointer transition-colors shadow-sm',
                   selected && 'ring-2 ring-blue-500 bg-blue-50/40'
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm truncate">{cat.name}</p>
+                    <p className="font-semibold text-sm text-slate-900 truncate">{cat.name}</p>
                     {cat.expenseCategoryName && (
                       <p className="text-xs text-muted-foreground truncate">
                         {cat.expenseCategoryName}
-                      </p>
-                    )}
-                    {daysRemaining > 0 && cat.difference > 0 && (
-                      <p className="text-xs text-muted-foreground">
-                        Quedan {formatMXN(dailyAllowance)}/día ({daysRemaining} d)
                       </p>
                     )}
                   </div>
@@ -287,20 +289,41 @@ export default function SelectableBudgetCards({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t">
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 tabular-nums">
                   <div>
-                    <p className="text-muted-foreground">Meta</p>
-                    <p className="font-medium tabular-nums">{formatMXN(cat.budgetAmount)}</p>
+                    <p className="text-[11px] text-muted-foreground">Presupuesto</p>
+                    <p className="text-sm font-bold text-slate-900">{formatCurrency(cat.budgetAmount)}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Real</p>
-                    <p className="font-medium tabular-nums">{formatMXN(cat.paidAmount)}</p>
+                    <p className="text-[11px] text-muted-foreground">Gastado</p>
+                    <p className="text-sm font-bold text-rose-600">{formatCurrency(cat.paidAmount)}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-muted-foreground">Dif.</p>
-                    <p className={cn('font-semibold tabular-nums', diffDisplay > 0 ? 'text-rose-600' : 'text-emerald-600')}>
-                      {diffDisplay > 0 ? '+' : ''}{formatMXN(diffDisplay)}
+                    <p className="text-[11px] text-muted-foreground">{isOver ? 'Excedido' : 'Restante'}</p>
+                    <p className={cn('text-sm font-bold', isOver ? 'text-rose-600' : 'text-emerald-600')}>
+                      {isOver ? '-' : ''}{formatCurrency(Math.abs(cat.difference))}
                     </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className={cn('h-full transition-all', barColor)}
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
+                    <span>{rawPct}% usado</span>
+                    <span>
+                      {isOver
+                        ? 'Límite superado'
+                        : status.key === 'done'
+                          ? 'Cubierto al 100%'
+                          : daysRemaining > 0
+                            ? `Quedan ${formatCurrency(dailyAllowance)}/día`
+                            : `${Math.max(0, 100 - rawPct)}% disponible`}
+                    </span>
                   </div>
                 </div>
               </div>
