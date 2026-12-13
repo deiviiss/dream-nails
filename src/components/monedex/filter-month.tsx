@@ -40,7 +40,7 @@ export default function FilterMonth(): JSX.Element {
     params.set('page', '1')
     params.set('month', month)
     params.set('year', year)
-    replace(`${pathname}?${params.toString()}`)
+    replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
   return (

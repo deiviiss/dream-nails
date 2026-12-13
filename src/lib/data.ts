@@ -14,7 +14,8 @@ export async function fetchFilteredExpenses(
   query: string,
   currentPage: number,
   month: number,
-  year?: number
+  year?: number,
+  allHistory: boolean = false
 ): Promise<ExpenseWithCategoryAndUserAndPlace[]> {
   const offset = (currentPage - 1) * ITEMS_PER_PAGE
   const currentMonth = month || new Date().getMonth() + 1
@@ -26,8 +27,12 @@ export async function fetchFilteredExpenses(
   try {
     const expenses = await prisma.expense.findMany({
       where: {
-        expense_month: { equals: Number(month) },
-        expense_date: { gte: startDate, lt: endDate },
+        ...(allHistory
+          ? {}
+          : {
+              expense_month: { equals: Number(month) },
+              expense_date: { gte: startDate, lt: endDate }
+            }),
         AND: [
           {
             OR: [
@@ -79,7 +84,8 @@ export async function fetchFilteredExpenses(
 export async function fetchAmountExpenses(
   query: string,
   month: number,
-  year?: number
+  year?: number,
+  allHistory: boolean = false
 ): Promise<number> {
   noStore()
   try {
@@ -99,8 +105,12 @@ export async function fetchAmountExpenses(
               { expense_category: { name: { contains: query, mode: 'insensitive' } } }
             ]
           },
-          { expense_month: { equals: Number(currentMonth) } },
-          { expense_date: { gte: startDate, lt: endDate } }
+          ...(allHistory
+            ? []
+            : [
+                { expense_month: { equals: Number(currentMonth) } },
+                { expense_date: { gte: startDate, lt: endDate } }
+              ])
         ]
       },
       _sum: {
@@ -152,7 +162,12 @@ export async function fetchCreditExpenses(
   }
 }
 
-export async function fetchExpensesPages(query: string, month: number, year?: number): Promise<number> {
+export async function fetchExpensesPages(
+  query: string,
+  month: number,
+  year?: number,
+  allHistory: boolean = false
+): Promise<number> {
   noStore()
   try {
     const currentMonth = month || new Date().getMonth() + 1
@@ -171,8 +186,12 @@ export async function fetchExpensesPages(query: string, month: number, year?: nu
               { expense_category: { name: { contains: query, mode: 'insensitive' } } }
             ]
           },
-          { expense_month: { equals: Number(currentMonth) } },
-          { expense_date: { gte: startDate, lt: endDate } }
+          ...(allHistory
+            ? []
+            : [
+                { expense_month: { equals: Number(currentMonth) } },
+                { expense_date: { gte: startDate, lt: endDate } }
+              ])
         ]
       }
     })
