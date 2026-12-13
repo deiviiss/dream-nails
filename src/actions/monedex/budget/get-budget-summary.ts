@@ -164,7 +164,8 @@ export const getBudgetSummary = async ({
         paidAmount,
         difference,
         differencePercentage,
-        expenseCategoryId: category.expense_category_id
+        expenseCategoryId: category.expense_category_id,
+        expenseCategoryName: category.expense_category.name
       }
     })
 
