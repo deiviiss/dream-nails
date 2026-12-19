@@ -7,7 +7,7 @@ export default function SideNav() {
     <>
       <Link
         className="flex h-20 md:h-28 items-center justify-start  bg-monedex-foreground/80 px-4 md:mb-3 hover:bg-monedex-foreground transition-colors"
-        href="/monedex"
+        href="/monedex/dashboard"
       >
         <div className="text-monedex-light">
           <AppLogo />
