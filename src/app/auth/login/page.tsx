@@ -38,7 +38,7 @@ const LoginPage: NextPage = () => {
 function LoginForm() {
   const searchParams = useSearchParams()
   // const [state, dispatch] = useFormState(authenticate, undefined)
-  const redirectTo = searchParams.get('redirectTo') || '/monedex'
+  const redirectTo = searchParams.get('redirectTo') || '/monedex/dashboard'
 
   const [isHydrated, setIsHydrated] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)

@@ -1,11 +1,10 @@
 import { type Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import type { JSX } from 'react'
 import { getUserSessionServer } from '@/actions'
 import { CreateThought } from '@/components/diary/thought-buttons'
 import { Button } from '@/components/ui/button'
-
-import type { JSX } from "react";
 
 export const metadata: Metadata = {
   title: {
@@ -38,7 +37,7 @@ export default async function EmotionsLayout({
             <h1 className="text-2xl font-bold">Personal Diary</h1>
             <div className='flex items-center space-x-4'>
               <Button asChild>
-                <Link href="/monedex" className="text-white hover:text-gray-300">
+                <Link href="/monedex/dashboard" className="text-white hover:text-gray-300">
                   Monedex
                 </Link>
               </Button>

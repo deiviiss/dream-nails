@@ -95,13 +95,15 @@ export function BudgetHealthWidget({
                 ? <ChevronUp className="w-3.5 h-3.5" />
                 : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
-            <Link
-              href="/monedex/budget"
-              className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-slate-800"
-            >
-              <span>Ir a Presupuesto</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            {!isExpanded && (
+              <Link
+                href="/monedex/budget"
+                className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-slate-800"
+              >
+                <span>Ir a Presupuesto</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
         </div>
 
@@ -111,22 +113,29 @@ export function BudgetHealthWidget({
         {/* Global summary + Unbudgeted */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-600">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
               <span>Restante en categorías en meta</span>
-              <span className="tabular-nums font-medium">
-                {formatCurrency(totalPaid)} / {formatCurrency(totalBudget)}
-              </span>
+              <Link
+                href="/monedex/budget"
+                className="inline-flex items-center gap-1 font-medium text-monedex-tertiary hover:underline shrink-0"
+              >
+                <span>Ir a Presupuesto</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
             </div>
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-lg font-bold tabular-nums text-slate-900">
                 {formatCurrency(totalPending)}
               </p>
-              {totalExceeded > 0 && (
-                <span className="text-xs font-semibold text-rose-600 tabular-nums">
-                  +{formatCurrency(totalExceeded)} excedido
-                </span>
-              )}
+              <span className="text-xs tabular-nums font-medium text-slate-600">
+                {formatCurrency(totalPaid)} / {formatCurrency(totalBudget)}
+              </span>
             </div>
+            {totalExceeded > 0 && (
+              <p className="text-xs font-semibold text-rose-600 tabular-nums">
+                +{formatCurrency(totalExceeded)} excedido
+              </p>
+            )}
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
               <div
                 className={`h-full transition-all ${totalExceeded > 0 ? 'bg-rose-500' : 'bg-emerald-500'}`}
