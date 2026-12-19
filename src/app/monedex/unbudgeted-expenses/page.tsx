@@ -25,12 +25,13 @@ export default async function UnbudgetedExpensesPage(props: {
   const { unbudgetedExpenses, totalUnbudgeted } = await getUnbudgetedExpenses({ month, year })
 
   return (
-    <section className="container mx-auto space-y-6">
+    <section className="space-y-4">
       <Breadcrumbs
         breadcrumbs={[{ label: 'Gastos sin Presupuesto', href: '/monedex/unbudgeted-expenses', active: true }]}
+        className="mb-0"
       />
 
-      <div className='flex flex-col gap-2 text-monedex-secondary'>
+      <div className="flex h-10 items-center text-monedex-secondary">
         <FilterMonth />
       </div>
 

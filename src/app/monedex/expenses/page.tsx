@@ -37,11 +37,12 @@ export default async function ExpensesPage(props: {
   const totalPages = await fetchExpensesPages(query, Number(month), Number(year), allHistory)
 
   return (
-    <main>
+    <main className="space-y-4">
       <Breadcrumbs
         breadcrumbs={[{ label: 'Gastos', href: '/monedex/expenses', active: true }]}
+        className="mb-0"
       />
-      <div className='my-3 flex items-center justify-between gap-2 md:mt-8'>
+      <div className="flex items-center justify-between gap-2">
         <Search placeholder={allHistory ? 'Buscar gastos en todo el historial...' : 'Buscar gastos...'} />
         <div className='hidden md:block'>
           <CreateExpense />

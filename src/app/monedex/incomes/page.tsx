@@ -1,4 +1,5 @@
 import { type Metadata } from 'next'
+import type { JSX } from 'react'
 import { getUserSessionServer } from '@/actions'
 import { fetchExpectedIncomes } from '@/actions/monedex/incomes/fetch-expected-incomes'
 import { fetchTotalIcomesPages } from '@/actions/monedex/incomes/fetch-total-incomes-pages'
@@ -11,8 +12,6 @@ import IncomeByCategorySection from '@/components/monedex/incomes/income-by-cate
 import IncomesTable from '@/components/monedex/incomes/income-table'
 import Pagination from '@/components/monedex/pagination'
 import Search from '@/components/monedex/search'
-
-import type { JSX } from "react";
 
 export const metadata: Metadata = {
   title: 'Ingresos'
@@ -42,12 +41,13 @@ export default async function IncomesPage(props: {
   ])
 
   return (
-    <main className='container mx-auto space-y-6'>
+    <main className='space-y-4'>
       <Breadcrumbs
         breadcrumbs={[{ label: 'Ingresos', href: '/monedex/incomes', active: true }]}
+        className="mb-0"
       />
 
-      <div className='flex flex-col gap-2'>
+      <div className='flex h-10 items-center'>
         <FilterMonth />
       </div>
 

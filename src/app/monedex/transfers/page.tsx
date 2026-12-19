@@ -20,10 +20,13 @@ export default async function TransfersPage(props: {
   }
 
   return (
-    <main>
-      <Breadcrumbs breadcrumbs={[{ label: 'Transferencias', href: '/monedex/transfers', active: true }]} />
+    <main className="space-y-4">
+      <Breadcrumbs
+        breadcrumbs={[{ label: 'Transferencias', href: '/monedex/transfers', active: true }]}
+        className="mb-0"
+      />
 
-      <div className="my-3 flex items-center justify-between gap-2 md:mt-8">
+      <div className="flex items-center justify-between gap-2">
         <Search placeholder="Buscar transferencias..." />
       </div>
 
