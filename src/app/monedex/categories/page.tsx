@@ -1,5 +1,5 @@
 import { type Metadata } from 'next'
-import { Suspense, type JSX } from 'react';
+import { Suspense, type JSX } from 'react'
 
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
 import { CreateCategory } from '@/components/monedex/categories/buttons'
@@ -27,11 +27,12 @@ export default async function ExpensesPage(props: {
   const totalPages = await fetchCategoriesPages(query)
 
   return (
-    <main>
+    <main className="space-y-4">
       <Breadcrumbs
         breadcrumbs={[{ label: 'Categorías', href: '/monedex/categories', active: true }]}
+        className="mb-0"
       />
-      <div className='my-3 flex items-center justify-between gap-2 md:mt-8'>
+      <div className="flex items-center justify-between gap-2">
         <Search placeholder='Buscar categoría...' />
         <div className='hidden md:block'>
           <CreateCategory />
@@ -40,7 +41,14 @@ export default async function ExpensesPage(props: {
 
       <div className='flex flex-col gap-2'>
 
-        <Suspense key={`${query}${currentPage}`} fallback='Loading'>
+        <Suspense
+          key={`${query}${currentPage}`}
+          fallback={(
+            <div className="flex min-h-[420px] w-full items-center justify-center rounded-md bg-white/10 text-sm text-white/70">
+              Cargando categorías...
+            </div>
+          )}
+        >
           <CategoriesTable query={query} currentPage={currentPage} />
         </Suspense>
 

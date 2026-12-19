@@ -548,8 +548,8 @@ export function DailyTimelineSection({
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={txToDelete !== null} onOpenChange={(open) => { if (!open) setTxToDelete(null) }}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-[420px] rounded-2xl border-slate-200 p-6 shadow-xl">
+          <DialogHeader className="text-start">
             <DialogTitle>
               ¿Eliminar {txToDelete?.type === 'INCOME' ? 'ingreso' : 'gasto'}?
             </DialogTitle>
@@ -558,11 +558,12 @@ export function DailyTimelineSection({
               {txToDelete ? formatCurrency(txToDelete.amount) : ''} y actualizará el balance de su wallet.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
             <Button
               variant="outline"
               onClick={() => { setTxToDelete(null) }}
               disabled={isDeleting}
+              className="rounded-xl"
             >
               Cancelar
             </Button>
@@ -570,6 +571,7 @@ export function DailyTimelineSection({
               variant="destructive"
               onClick={() => { void handleConfirmDelete() }}
               disabled={isDeleting}
+              className="rounded-xl"
             >
               {isDeleting ? 'Eliminando...' : 'Eliminar'}
             </Button>
