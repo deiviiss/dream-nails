@@ -9,18 +9,20 @@ datasource db {
 }
 
 model User {
-  id         Int        @id @default(autoincrement())
-  email      String     @unique
-  password   String
-  role       String     @default("customer")
-  created_at DateTime   @default(now())
-  updated_at DateTime?
-  name       String
-  expenses   Expense[]
-  incomes    Income[]
-  Thought    Thought[]
-  transfers  Transfer[]
-  wallet     Wallet[]
+  id                Int                 @id @default(autoincrement())
+  email             String              @unique
+  password          String
+  role              String              @default("customer")
+  created_at        DateTime            @default(now())
+  updated_at        DateTime?
+  name              String
+  expenses          Expense[]
+  incomes           Income[]
+  reserve_movements reserve_movements[]
+  reserves          reserves[]
+  Thought           Thought[]
+  transfers         Transfer[]
+  wallet            Wallet[]
 
   @@map("users")
 }
@@ -55,6 +57,7 @@ model ExpenseCategory {
   is_active      Boolean          @default(true)
   BudgetCategory BudgetCategory[]
   expenses       Expense[]
+  reserves       reserves[]
 
   @@map("expense_categories")
 }
@@ -95,26 +98,27 @@ model Place {
 }
 
 model Expense {
-  id                  Int             @id @default(autoincrement())
+  id                  Int                @id @default(autoincrement())
   amount              Float
   user_id             Int
   expense_category_id Int
-  created_at          DateTime        @default(now())
+  created_at          DateTime           @default(now())
   updated_at          DateTime?
   method              String
   name                String
-  expense_date        DateTime        @default(now())
-  expense_month       Int             @default(12)
-  is_reconciled       Boolean         @default(false)
-  with_relation       Boolean         @default(false)
+  expense_date        DateTime           @default(now())
+  expense_month       Int                @default(12)
+  is_reconciled       Boolean            @default(false)
+  with_relation       Boolean            @default(false)
   place_id            Int
   wallet_id           Int
   budgetCategoryId    Int?
-  BudgetCategory      BudgetCategory? @relation(fields: [budgetCategoryId], references: [id])
-  expense_category    ExpenseCategory @relation(fields: [expense_category_id], references: [id])
-  place               Place           @relation(fields: [place_id], references: [id])
-  user                User            @relation(fields: [user_id], references: [id])
-  wallet              Wallet          @relation(fields: [wallet_id], references: [id])
+  BudgetCategory      BudgetCategory?    @relation(fields: [budgetCategoryId], references: [id])
+  expense_category    ExpenseCategory    @relation(fields: [expense_category_id], references: [id])
+  place               Place              @relation(fields: [place_id], references: [id])
+  user                User               @relation(fields: [user_id], references: [id])
+  wallet              Wallet             @relation(fields: [wallet_id], references: [id])
+  reserve_movements   reserve_movements?
 
   @@map("expenses")
 }
@@ -140,20 +144,21 @@ model Income {
 }
 
 model Wallet {
-  id                 Int        @id @default(autoincrement())
+  id                 Int                 @id @default(autoincrement())
   user_id            Int
   name               String
-  balance            Float      @default(0)
-  created_at         DateTime   @default(now())
+  balance            Float               @default(0)
+  created_at         DateTime            @default(now())
   updated_at         DateTime?
-  type               WalletType @default(debit)
-  physical           Float?     @default(0)
-  excludeFromBalance Boolean    @default(false)
+  type               WalletType          @default(debit)
+  physical           Float?              @default(0)
+  excludeFromBalance Boolean             @default(false)
   expenses           Expense[]
   incomes            Income[]
-  outgoingTransfers  Transfer[] @relation("OutgoingTransfers")
-  incomingTransfers  Transfer[] @relation("IncomingTransfers")
-  user               User       @relation(fields: [user_id], references: [id])
+  reserve_movements  reserve_movements[]
+  outgoingTransfers  Transfer[]          @relation("OutgoingTransfers")
+  incomingTransfers  Transfer[]          @relation("IncomingTransfers")
+  user               User                @relation(fields: [user_id], references: [id])
 
   @@map("wallets")
 }
@@ -200,6 +205,43 @@ model Emotion {
   @@map("emotions")
 }
 
+model reserve_movements {
+  id            Int                 @id @default(autoincrement())
+  reserve_id    Int
+  type          ReserveMovementType
+  amount        Float
+  note          String?
+  wallet_id     Int?
+  expense_id    Int?                @unique
+  user_id       Int
+  movement_date DateTime            @default(now())
+  created_at    DateTime            @default(now())
+  expenses      Expense?            @relation(fields: [expense_id], references: [id])
+  reserves      reserves            @relation(fields: [reserve_id], references: [id], onDelete: Cascade)
+  users         User                @relation(fields: [user_id], references: [id])
+  wallets       Wallet?             @relation(fields: [wallet_id], references: [id])
+
+  @@index([reserve_id])
+}
+
+model reserves {
+  id                  Int                 @id @default(autoincrement())
+  name                String
+  target_amount       Float
+  saved_amount        Float               @default(0)
+  cycle_label         String?
+  is_active           Boolean             @default(true)
+  expense_category_id Int
+  user_id             Int
+  created_at          DateTime            @default(now())
+  updated_at          DateTime?
+  reserve_movements   reserve_movements[]
+  expense_categories  ExpenseCategory     @relation(fields: [expense_category_id], references: [id])
+  users               User                @relation(fields: [user_id], references: [id])
+
+  @@index([user_id])
+}
+
 enum Role {
   admin
   user
@@ -209,4 +251,10 @@ enum WalletType {
   debit
   cash
   savings
+}
+
+enum ReserveMovementType {
+  CONTRIBUTION
+  SETTLEMENT
+  SURPLUS_RETURN
 }

@@ -1,8 +1,14 @@
-import { RiMoneyDollarCircleLine, RiWalletLine, RiTimeLine } from 'react-icons/ri'
+import { type JSX } from 'react'
+import { RiMoneyDollarCircleLine, RiTimeLine, RiWalletLine } from 'react-icons/ri'
 import { getBudgetSummary } from '@/actions/monedex/budget/get-budget-summary'
+import { getExpenseCategories } from '@/actions/monedex/budget/get-expense-categories'
+import { getReserves } from '@/actions/monedex/reserves/get-reserves'
+import { getWalletsForForm } from '@/actions/monedex/wallets/get-wallets-for-form'
 import Breadcrumbs from '@/components/monedex/breadcrumbs'
+import { BudgetTabsShell } from '@/components/monedex/budget/BudgetTabsShell'
 import SelectableBudgetCards from '@/components/monedex/budget/SelectableBudgetCards'
 import FilterMonth from '@/components/monedex/filter-month'
+import { ReservesSection } from '@/components/monedex/reserves/ReservesSection'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/helpers'
 
@@ -10,15 +16,22 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export default async function BudgetPage(props: {
   searchParams: SearchParams
-}) {
+}): Promise<JSX.Element> {
   const searchParams = await props.searchParams
   const now = new Date()
   const currentMonth = now.getMonth() + 1
   const currentYear = now.getFullYear()
-  const month = Number(searchParams.month) || Number(currentMonth)
+  const month = Number(searchParams.month) || currentMonth
   const year = Number(searchParams.year) || currentYear
 
-  const { budgetCategories, globalSummary } = await getBudgetSummary({ month, year })
+  const [budgetResult, reservesResult, walletsResult, categoriesResult] = await Promise.all([
+    getBudgetSummary({ month, year }),
+    getReserves(),
+    getWalletsForForm(),
+    getExpenseCategories()
+  ])
+
+  const { budgetCategories, globalSummary } = budgetResult
 
   if (!budgetCategories || !globalSummary) {
     return <div>Error loading budget data</div>
@@ -31,16 +44,16 @@ export default async function BudgetPage(props: {
   const daysRemaining = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : 0
   const monthProgressPct = isCurrentMonth ? (now.getDate() / daysInMonth) * 100 : 100
 
-  return (
-    <section className="container mx-auto space-y-6">
-      <Breadcrumbs
-        breadcrumbs={[{ label: 'Presupuesto', href: '/monedex/budget', active: true }]}
-      />
+  const wallets = walletsResult.ok
+    ? walletsResult.wallets.map((w) => ({ id: w.id, name: w.name }))
+    : []
 
-      <div className='flex flex-col gap-2 text-monedex-secondary'>
-        <FilterMonth />
-      </div>
+  const expenseCategories = categoriesResult.ok && categoriesResult.expenseCategories
+    ? categoriesResult.expenseCategories.map((c) => ({ id: c.id, name: c.name }))
+    : []
 
+  const monthlyContent = (
+    <>
       {/* Global Indicators */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
@@ -119,13 +132,11 @@ export default async function BudgetPage(props: {
 
       {/* Budget Categories */}
       <div className="space-y-4">
-        <div className='flex justify-between'>
+        <div className="flex justify-between">
           <h2 className="text-lg font-semibold text-monedex-light">Categorías de Presupuesto</h2>
-
           <h2 className="text-lg font-semibold text-monedex-light">
             {budgetCategories.length}
           </h2>
-
         </div>
 
         {budgetCategories.length === 0
@@ -134,19 +145,42 @@ export default async function BudgetPage(props: {
               <CardContent className="p-8 text-center">
                 <p className="text-muted-foreground">No hay categorías de presupuesto configuradas</p>
               </CardContent>
-            </Card>)
+            </Card>
+            )
           : (
-            <div>
-              <SelectableBudgetCards
-                categories={budgetCategories}
-                field="budgetAmount"
-                daysRemaining={daysRemaining}
-                monthProgressPct={monthProgressPct}
-                month={month}
-                year={year}
-              />
-            </div>)}
+            <SelectableBudgetCards
+              categories={budgetCategories}
+              field="budgetAmount"
+              daysRemaining={daysRemaining}
+              monthProgressPct={monthProgressPct}
+              month={month}
+              year={year}
+            />
+            )}
       </div>
+    </>
+  )
+
+  return (
+    <section className="space-y-4">
+      <Breadcrumbs
+        breadcrumbs={[{ label: 'Presupuesto', href: '/monedex/budget', active: true }]}
+        className="mb-0"
+      />
+
+      <BudgetTabsShell
+        reservesCount={reservesResult.reserves.length}
+        monthlyFilter={<FilterMonth />}
+        monthlyContent={monthlyContent}
+        reservesContent={(
+          <ReservesSection
+            reserves={reservesResult.reserves}
+            totalSaved={reservesResult.totalSaved}
+            wallets={wallets}
+            expenseCategories={expenseCategories}
+          />
+        )}
+      />
     </section>
   )
 }
