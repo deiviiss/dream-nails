@@ -1,7 +1,8 @@
 'use client'
 import clsx from 'clsx'
 import Link from 'next/link'
-import { useState, type JSX } from 'react';
+import { useRouter } from 'next/navigation'
+import { useState, type JSX } from 'react'
 import toast from 'react-hot-toast'
 import { FaRegTrashAlt } from 'react-icons/fa'
 import { FaPlus } from 'react-icons/fa6'
@@ -57,6 +58,7 @@ export function ReconciledExpense({ id, reconciled }: { id: number, reconciled: 
 }
 
 export function DeleteExpense({ id }: { id: number }): JSX.Element {
+  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleDelete = (expenseId: number) => (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -71,11 +73,12 @@ export function DeleteExpense({ id }: { id: number }): JSX.Element {
               await deleteExpense(expenseId)
               setIsSubmitting(false)
 
-              toast.success('Ingreso borrado correctamente', {
+              toast.success('Gasto borrado correctamente', {
                 position: 'top-right',
                 duration: 2000
               })
               toast.dismiss(t.id)
+              router.refresh()
             }}
           >Borrar</button>
 
