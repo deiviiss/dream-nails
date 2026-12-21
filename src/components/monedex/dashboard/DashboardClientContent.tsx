@@ -53,8 +53,10 @@ export function DashboardClientContent({
   const [showHiddenWallets, setShowHiddenWallets] = useState(false)
   const [showReconciliation, setShowReconciliation] = useState(false)
   const [revealedWalletIds, setRevealedWalletIds] = useState<number[]>([])
-  const [hiddenAccountIds, setHiddenAccountIds] = useState<number[]>([])
-  const [hideTotalAmount, setHideTotalAmount] = useState(false)
+  const [hiddenAccountIds, setHiddenAccountIds] = useState<number[]>(() =>
+    walletsSummary.filter((w) => !w.excludeFromBalance).map((w) => w.id)
+  )
+  const [hideTotalAmount, setHideTotalAmount] = useState(true)
   const [revealSavingsTotal, setRevealSavingsTotal] = useState(false)
 
   const hiddenWallets = useMemo(
