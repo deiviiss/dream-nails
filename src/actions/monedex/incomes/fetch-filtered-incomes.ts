@@ -1,5 +1,6 @@
 'use server'
 
+import { getMonthDateRangeUTC } from '@/lib/helpers'
 import prisma from '@/lib/prisma'
 
 const ITEMS_PER_PAGE = 10
@@ -14,8 +15,7 @@ export async function fetchFilteredIncomes(
   const currentMonth = month || new Date().getMonth() + 1
   const currentYear = year || new Date().getFullYear()
 
-  const startDate = new Date(currentYear, currentMonth - 1, 1) // First day of the month
-  const endDate = new Date(currentYear, currentMonth, 0) // Last day of the month
+  const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
   try {
     const incomes = await prisma.income.findMany({

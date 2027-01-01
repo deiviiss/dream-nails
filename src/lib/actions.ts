@@ -304,7 +304,7 @@ export async function updateExpense(
 
   if (expenseDateValue !== null && expenseDateValue !== '') {
     expenseDateValue = new Date(expenseDateValue.toString())
-    currentMonth = expenseDateValue.getMonth() + 1
+    currentMonth = expenseDateValue.getUTCMonth() + 1
   }
 
   const validatedFields = UpdateExpense.safeParse({

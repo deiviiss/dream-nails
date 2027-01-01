@@ -34,6 +34,19 @@ export const formatDateToYYYYMMDD = (date: Date): string => {
   return `${year}-${month}-${day}`
 }
 
+/**
+ * Returns the UTC half-open range [startOfMonth, startOfNextMonth) for a 1-indexed month.
+ * Use with Prisma `{ gte: startDate, lt: endDate }`.
+ */
+export const getMonthDateRangeUTC = (
+  year: number,
+  month: number
+): { startDate: Date, endDate: Date } => {
+  const startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0))
+  const endDate = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0))
+  return { startDate, endDate }
+}
+
 export const formatMethod = (methodStr: string): string => {
   if (methodStr === 'credit') {
     return 'Crédito'

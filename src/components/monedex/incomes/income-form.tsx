@@ -103,6 +103,8 @@ export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => 
     defaultValues: { ...defaultValuesForm }
   })
 
+  const isExpected = form.watch('isExpected')
+
   const onSubmit = async (values: z.infer<typeof incomeSchema>) => {
     if (submittingRef.current) return
     submittingRef.current = true
@@ -376,7 +378,7 @@ export const IncomeForm = ({ income, categories, wallets }: IncomeFormProps) => 
                         selected={field.value}
                         onSelect={field.onChange}
                         disabled={(date) =>
-                          date > new Date() || date < new Date('1900-01-01')
+                          (!isExpected && date > new Date()) || date < new Date('1900-01-01')
                         }
                         initialFocus
                       />

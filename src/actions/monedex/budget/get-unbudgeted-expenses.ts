@@ -2,6 +2,7 @@
 
 import { unstable_noStore } from 'next/cache'
 import { getUserSessionServer } from '@/actions'
+import { getMonthDateRangeUTC } from '@/lib/helpers'
 import prisma from '@/lib/prisma'
 
 const messages = {
@@ -41,8 +42,7 @@ export const getUnbudgetedExpenses = async ({
   }
 
   const currentYear = year || new Date().getFullYear()
-  const startDate = new Date(currentYear, month - 1, 1)
-  const endDate = new Date(currentYear, month, 0, 23, 59, 59)
+  const { startDate, endDate } = getMonthDateRangeUTC(currentYear, month)
 
   try {
     // First, get all expense categories that have budget categories assigned
@@ -60,7 +60,7 @@ export const getUnbudgetedExpenses = async ({
       where: {
         expense_date: {
           gte: startDate,
-          lte: endDate
+          lt: endDate
         },
         expense_category_id: {
           notIn: budgetedCategoryIds

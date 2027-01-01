@@ -5,6 +5,7 @@ import {
   type ExpenseWithCategoryAndUserAndPlace,
   type ExpenseForm
 } from '@/interfaces/Expense'
+import { getMonthDateRangeUTC } from '@/lib/helpers'
 import prisma from '@/lib/prisma'
 
 const ITEMS_PER_PAGE = 15
@@ -21,8 +22,7 @@ export async function fetchFilteredExpenses(
   const currentMonth = month || new Date().getMonth() + 1
   const currentYear = year || new Date().getFullYear()
 
-  const startDate = new Date(Date.UTC(currentYear, currentMonth - 1, 1)) // First day of the month
-  const endDate = new Date(Date.UTC(currentYear, currentMonth, 0, 23, 59, 59)) // Last day of the month
+  const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
   try {
     const expenses = await prisma.expense.findMany({
@@ -92,8 +92,7 @@ export async function fetchAmountExpenses(
     const currentYear = year || new Date().getFullYear()
     const currentMonth = month || new Date().getMonth() + 1
 
-    const startDate = new Date(currentYear, currentMonth - 1, 1) // First day of the month
-    const endDate = new Date(currentYear, currentMonth, 0) // Last day of the month
+    const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
     const expensesAmount = await prisma.expense.aggregate({
       where: {
@@ -134,8 +133,7 @@ export async function fetchCreditExpenses(
     const currentMonth = month || new Date().getMonth() + 1
     const currentYear = year || new Date().getFullYear()
 
-    const startDate = new Date(currentYear, currentMonth - 1, 1) // First day of the month
-    const endDate = new Date(currentYear, currentMonth, 0) // Last day of the month
+    const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
     const creditExpensesTotal = await prisma.expense.aggregate({
       where: {
@@ -173,8 +171,7 @@ export async function fetchExpensesPages(
     const currentMonth = month || new Date().getMonth() + 1
     const currentYear = year || new Date().getFullYear()
 
-    const startDate = new Date(currentYear, currentMonth - 1, 1) // First day of the month
-    const endDate = new Date(currentYear, currentMonth, 0) // Last day of the month
+    const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
     const count = await prisma.expense.count({
       where: {
@@ -298,8 +295,7 @@ export async function fetchTotalAmountByCategory(
     const currentMonth = month || new Date().getMonth() + 1
     const currentYear = year || new Date().getFullYear()
 
-    const startDate = new Date(currentYear, currentMonth - 1, 1) // First day of the month
-    const endDate = new Date(currentYear, currentMonth, 0) // Last day of the month
+    const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
     // Firts we get the sums of expenses by category
     const groupedExpenses = await prisma.expense.groupBy({
@@ -354,14 +350,13 @@ export async function fetchExpenseByCategory(id: number, month: number, year?: n
     const currentMonth = month || new Date().getMonth() + 1
     const currentYear = year || new Date().getFullYear()
 
-    const startDate = new Date(Date.UTC(currentYear, currentMonth - 1, 1, 0, 0, 0, 0))
-    const endDate = new Date(Date.UTC(currentYear, currentMonth, 0, 23, 59, 59, 999))
+    const { startDate, endDate } = getMonthDateRangeUTC(currentYear, currentMonth)
 
     const expensesByCategory = await prisma.expense.findMany({
       where: {
         expense_category_id: id,
         expense_month: currentMonth,
-        expense_date: { gte: startDate, lte: endDate }
+        expense_date: { gte: startDate, lt: endDate }
       },
       select: {
         id: true,
