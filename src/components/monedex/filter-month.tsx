@@ -25,7 +25,11 @@ const months = [
   { id: 12, name: 'Diciembre' }
 ]
 
-const years = Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - i)
+const now = new Date()
+const isDecember = now.getMonth() === 11
+const years = isDecember
+  ? Array.from({ length: 4 }, (_, i) => now.getFullYear() + 1 - i)
+  : Array.from({ length: 3 }, (_, i) => now.getFullYear() - i)
 
 export default function FilterMonth(): JSX.Element {
   const filterParams = useSearchParams()

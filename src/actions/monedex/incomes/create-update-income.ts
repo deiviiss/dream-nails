@@ -140,7 +140,7 @@ export const createUpdateIncome = async (formData: FormData) => {
           income_category_id: Number(incomeCategoryId),
           is_expected: isExpected,
           income_date: incomeDate,
-          income_month: incomeDate.getMonth() + 1,
+          income_month: incomeDate.getUTCMonth() + 1,
           method,
           wallet_id: walletId
         }
@@ -161,7 +161,7 @@ export const createUpdateIncome = async (formData: FormData) => {
         method,
         wallet_id: walletId,
         income_date: incomeDate,
-        income_month: incomeDate.getMonth() + 1,
+        income_month: incomeDate.getUTCMonth() + 1,
         income_category_id: incomeCategoryId,
         is_expected: isExpected,
         user_id: user.id

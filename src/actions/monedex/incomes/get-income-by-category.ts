@@ -1,11 +1,11 @@
 'use server'
 
+import { getMonthDateRangeUTC } from '@/lib/helpers'
 import prisma from '@/lib/prisma'
 
 export async function getIncomeByCategory(month: number, year: number) {
   try {
-    const startDate = new Date(year, month - 1, 1)
-    const endDate = new Date(year, month, 0)
+    const { startDate, endDate } = getMonthDateRangeUTC(year, month)
 
     const incomeByCategory = await prisma.income.groupBy({
       by: ['income_category_id'],
